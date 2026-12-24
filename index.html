@@ -201,7 +201,24 @@ img[src*="img/d-"],img[src*="img/z-"]{filter:var(--dr,none)}
 .cam.fin{background:linear-gradient(100deg,#2a1a70,#7a3cf0);color:#fff}.tri{display:flex;gap:6px;margin-top:4px;font-style:normal}.tri u{width:20px;height:20px;background:#ffffff55;clip-path:polygon(50% 0,63% 34%,100% 36%,71% 58%,81% 94%,50% 73%,19% 94%,29% 58%,0 36%,37% 34%)}.tri u.on{background:var(--sun)}.tri.gde{justify-content:center;gap:12px}.tri.gde u{width:46px;height:46px;background:#cfd8e8}.tri.gde u.on{background:#ffc21f}.tri.gde u.vez{background:#7a3cf0}
 .fases{display:flex;flex-direction:column;gap:8px;text-align:left}.fs{display:flex;align-items:center;gap:10px;border:2px solid #d5deeb;border-radius:16px;padding:8px 10px;background:#f4f7fb}.fs>.ft{width:62px;height:62px;flex:none;object-fit:contain;opacity:.45}.fs>div{flex:1}.fs b{display:block;font-size:17px;line-height:1.2}.fs span{display:block;font-size:14px;line-height:1.3}.fs small{font-size:13px;font-weight:700;color:#41527a}.fs em{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-weight:700;font-size:14px;margin-top:4px}.fs em .ic{width:18px;height:18px}.fs>.ic{width:30px;height:30px;flex:none}.fs .btn{margin:6px 0 2px;min-height:44px}.fs.ok{background:#e4f9ea;border-color:var(--ok)}.fs.ok>.ft,.fs.prox>.ft{opacity:1}.fs.prox{background:#fff3c4;border-color:var(--ink)}
 .cores.qt{grid-template-columns:repeat(4,1fr)}.cores.qt button{aspect-ratio:auto;height:52px}.premio.lend{background:linear-gradient(100deg,#fff3c4,#ffd98a)}.premio.lend .n{background:#2a1a70}.premio.lend .n .ft{width:40px;height:40px}img.gr[src*=estrela]{object-fit:contain;background:var(--e1),radial-gradient(#7a3cf0,#1a1147);border-radius:18px}#app.ceu{background:linear-gradient(#0b0a2e,#2a2476 60%,#6a4fd0)}
+html.ios,html.ios body,html.ios #app{height:var(--alt,100%)}html.ios{--topo:calc(env(safe-area-inset-top) + 22px)}html.ios #app{padding-top:var(--topo)}html.ios #app>#jan{padding-top:var(--topo)}
+#app.adt{background:var(--ink)}#app.rox{background:#1a1147}.ad .rola{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.ed.lg>input{flex:none;width:100%}.ed.lg>select{width:92px;flex:none}.ed.lg>select.qm{width:auto;flex:1}.ed.lg>.apaga,.ed.ms>.apaga{width:auto;padding:0 8px;min-height:44px}
+.ed.ms>input{flex:none;width:calc(100% - 60px)}.ed.ms>select{width:92px;flex:none}.ed.ms>.apaga{margin-left:auto}
 </style>
+<script>
+/* iPhone, com o jogo na tela de início: o sistema informa a tela mais baixa do que ela é e borra o que fica logo abaixo do relógio */
+if (navigator.standalone) (() => {
+  const h = document.documentElement; h.classList.add("ios");
+  const mede = () => {
+    const p = document.createElement("i"); p.style.cssText = "position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top)"; h.append(p); const t = parseFloat(getComputedStyle(p).paddingTop) || 0; p.remove();
+    const falta = screen.height - h.clientHeight; h.style.setProperty("--alt", t && innerWidth === screen.width && falta >= 0 && falta <= t + 2 ? screen.height + "px" : "100%");
+  };
+  mede(); ["resize", "load", "pageshow"].forEach(e => addEventListener(e, mede)); setTimeout(mede, 600);
+  const volta = () => { if (!document.activeElement?.matches("input,textarea,select") && (scrollY || scrollX)) scrollTo(0, 0); };
+  addEventListener("scroll", volta, { passive: true }); addEventListener("focusout", () => setTimeout(volta, 80));
+})();
+</script>
 </head>
 <body>
 <div id="app"><div id="tela"></div><div id="jan" role="dialog" aria-modal="true"></div></div>

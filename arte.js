@@ -33,6 +33,8 @@ var Arte = (() => {
     { id: "guardiao", nome: "Guardião", cor: "#2f7bff", h: "Escudo da paz", ic: "coracao", d: "Se tiver briga, ela desconta só metade do tempo. Se não tiver, você ganha 5 moedas no dia de paz." }
   ];
   const CORES = ["#7a3cf0", "#e8323f", "#2b2f55", "#2fae4a", "#ff8a1c", "#2f7bff", "#ff5fa8", "#12b5a6"];
+  // cores do dragão: a tinta e o tom dela, para o desenho parado acompanhar
+  const DCORES = [["orig", "Original", "linear-gradient(135deg,#22cdb4 50%,#ffbe1f 50%)", 0], ["turquesa", "Turquesa", "#22cdb4", 170], ["azul", "Azul", "#3f8cff", 215], ["roxo", "Roxo", "#9a5cf5", 265], ["rosa", "Rosa", "#ff7fc0", 330], ["vermelho", "Vermelho", "#ff4a4f", 358], ["verde", "Verde", "#5fd13a", 105], ["noite", "Noite", "#3a3f73", 235]];
   const FASES = ["Ovo", "Filhote", "Aprendiz", "Explorador", "Guardião", "Lendário"];
   const BASE = [
     { id: "bandeira", nome: "Bandeira da dupla", p: 10 }, { id: "fogueira", nome: "Fogueira", p: 15 }, { id: "barraca", nome: "Barraca", p: 25 }, { id: "arvore", nome: "Árvore gigante", p: 40 },
@@ -48,7 +50,8 @@ var Arte = (() => {
   const BICHOS = [
     { id: "gosmao", nome: "Gosmão", hp: 14, a: 0, d: "quer grudar na ilha inteira" }, { id: "garrao", nome: "Garrão", hp: 17, a: 0, d: "quer beliscar as construções" }, { id: "trovoco", nome: "Trovoco", hp: 20, a: 1, d: "quer cobrir o sol" },
     { id: "morcegao", nome: "Morcegão", hp: 23, a: 2, d: "quer levar todas as frutas" }, { id: "minhocao", nome: "Bocarrão", hp: 27, a: 3, d: "quer engolir o caminho" }, { id: "polvorao", nome: "Polvorão", hp: 32, a: 4, d: "quer puxar a ilha para baixo" },
-    { id: "lumiposa", nome: "Lumiposa", hp: 28, a: 0, w: 1, f: 1, d: "quer apagar as luzes do reino" }, { id: "cristalao", nome: "Cristalão", hp: 32, a: 1, w: 1, d: "quer guardar todos os cristais" }, { id: "ourelo", nome: "Espinhaço", hp: 36, a: 2, w: 1, d: "quer furar a cidade" }, { id: "eclipse", nome: "Rei Eclipse", hp: 42, a: 3, w: 1, d: "quer esconder as estrelas" }
+    { id: "lumiposa", nome: "Lumiposa", hp: 28, a: 0, w: 1, f: 1, d: "quer apagar as luzes do reino" }, { id: "cristalao", nome: "Cristalão", hp: 32, a: 1, w: 1, d: "quer guardar todos os cristais" }, { id: "ourelo", nome: "Espinhaço", hp: 36, a: 2, w: 1, d: "quer furar a cidade" }, { id: "eclipse", nome: "Rei Eclipse", hp: 42, a: 3, w: 1, d: "quer esconder as estrelas" },
+    { id: "cometao", nome: "Cometão", hp: 24, a: 0, w: 2, d: "não deixa ninguém passar" }, { id: "nebulao", nome: "Nebulão", hp: 30, a: 1, w: 2, d: "esconde o caminho" }, { id: "apagao", nome: "Apagão", hp: 38, a: 2, w: 2, d: "guardou a estrela de vocês na barriga" }
   ];
   const at = o => esc(JSON.stringify(o)), esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const img = (f, cls = "", o) => `<img class="ft ${cls}" src="img/${f}.webp" alt="" ${o ? `data-f="${at(o)}"` : ""}>`;
@@ -104,7 +107,7 @@ var Arte = (() => {
   };
   const svg = (s, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`;
   return {
-    HEROIS, PELES, CABELOS, CORTES, ITENS, DUO, CLASSES, CORES, BASE, MUNDOS, BICHOS, FASES, RAR, cena, heroi, viva,
+    HEROIS, PELES, CABELOS, CORTES, ITENS, DUO, CLASSES, CORES, BASE, MUNDOS, BICHOS, FASES, DCORES, RAR, cena, heroi, viva,
     cabeca: (id, cls, vis) => img("c-" + id, cls, vis && Object.keys(vis).length ? { tipo: "cabeca", hero: id, ...vis } : null), dragao: (f, dorme, cls) => img((dorme ? "z-" : "d-") + f, cls), peca: (id, cls) => img("p-" + id, cls), mascote: (id, cls) => img("s-" + id, cls), bicho: (id, cls) => img("b-" + id, cls),
     fig: (id, cls = "") => svg(F[id] || F.estrela, "fi " + cls), ui: (id, cls) => svg(U[id], cls), FIGS: Object.keys(F)
   };

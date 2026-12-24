@@ -5,6 +5,8 @@ var Mundo = (M => {
   const estrela = (R, r, n = 5) => Array.from({ length: n * 2 }, (_, i) => { const a = i * PI / n, q = i % 2 ? r : R; return [sin(a) * q, cos(a) * q]; });
 
   // ---------- dragão ----------
+  // cores que a dupla pode escolher: corpo, sombra, barriga e asas
+  const CORD = { azul: ["#3f8cff", "#1f5fc4", "#dcefff", "#ffd21f"], roxo: ["#9a5cf5", "#6a34c0", "#f1dcff", "#ff7ad9"], vermelho: ["#ff4a4f", "#c02436", "#ffe0c2", "#ffb21f"], verde: ["#5fd13a", "#2f9426", "#f6ffc9", "#2f7bff"], rosa: ["#ff7fc0", "#d1498f", "#fff0f8", "#7a5cff"], noite: ["#3a3f73", "#23264d", "#c9d2ff", "#43f0ff"], turquesa: ["#22cdb4", "#129e94", "#ffe3a8", "#ff8f24"] };
   function dragao(f, x = {}) {
     const R = junta(); R.fase = f;
     if (!f) {
@@ -15,7 +17,7 @@ var Mundo = (M => {
       R.add(bola(.85, .14, .85), "#8a5426", { p: [0, .1, 0] });
       return pronta(R);
     }
-    const ouro = f === 5, c = ouro ? "#ffbe1f" : "#22cdb4", e = ouro ? "#e08600" : "#129e94", b = ouro ? "#fff4cf" : "#ffe3a8", a = ouro ? "#ff4a3a" : "#ff8f24", ch = "#fff3d6";
+    const ouro = f === 5, cr = CORD[(x.roupa || []).find(q => q.startsWith("cr_"))?.slice(3)], c = cr ? cr[0] : ouro ? "#ffbe1f" : "#22cdb4", e = cr ? cr[1] : ouro ? "#e08600" : "#129e94", b = cr ? cr[2] : ouro ? "#fff4cf" : "#ffe3a8", a = cr ? cr[3] : ouro ? "#ff4a3a" : "#ff8f24", ch = "#fff3d6";
     const k = [0, .74, .88, 1.02, 1.16, 1.24][f], pes = [0, 1.18, 1.06, 1, .96, .96][f], cor = R.filho("corpo", [0, 0, 0]); R.g.scale.setScalar(k); R.k = k;
     cor.add(entorta(bola(.68, .82, .62, 2.2), (x, y, z) => { const q = 1 - .24 * (y / .82); return [x * q, y, z * q]; }), c, { p: [0, .86, 0], b: .6 }).add(entorta(bola(.5, .68, .3, 2.2), (x, y, z) => [x * (1 - .2 * y), y, z]), b, { p: [0, .8, .4], b: .3 });
     for (let i = 0; i < 4; i++) cor.add(tubo([[-.34 + i * .03, 0, -.06], [0, -.05, .03], [.34 - i * .03, 0, -.06]], [.014, .02, .014], 8, 5), "#e9b765", { p: [0, .45 + i * .24, .69 - abs(i - 1.2) * .035], x: 1 });
@@ -104,7 +106,7 @@ var Mundo = (M => {
   const RAIO = [4.05, 4.65, 5.25, 5.85, 6.4];
   const borda = (a, R) => R * (1 + .045 * sin(a * 3 + 1) + .03 * sin(a * 5 + .4) + .015 * sin(a * 9));
   // cores do chão: a ilha verde e, em outro mundo, a de cristal
-  const CHAO = [{ g: "#4cb848", g2: "#2f8f3e", m: "#59c653", t: "#c07a42", t2: "#a5622f", r: "#8492b4", r2: "#6c7a9e", p: "#9dabc9", p2: "#7887ab", a: "#e2c384" }, { g: "#2fbfae", g2: "#1a8a8c", m: "#52d9c2", t: "#9a55d0", t2: "#7438ab", r: "#5a4aa8", r2: "#43378a", p: "#6fe8f5", p2: "#c79bff", a: "#e3d3ff" }];
+  const CHAO = [{ g: "#4cb848", g2: "#2f8f3e", m: "#59c653", t: "#c07a42", t2: "#a5622f", r: "#8492b4", r2: "#6c7a9e", p: "#9dabc9", p2: "#7887ab", a: "#e2c384" }, { g: "#2fbfae", g2: "#1a8a8c", m: "#52d9c2", t: "#9a55d0", t2: "#7438ab", r: "#5a4aa8", r2: "#43378a", p: "#6fe8f5", p2: "#c79bff", a: "#e3d3ff" }, { g: "#4a57c9", g2: "#313a93", m: "#6b7bea", t: "#e0a93a", t2: "#b8802a", r: "#3a3480", r2: "#272259", p: "#ffe07a", p2: "#8ff4ff", a: "#fff0b8" }];
   function ilha(tam = 0, mundo = 0) {
     const K = CHAO[mundo];
     const R = RAIO[tam], J = junta(), N = 72;
@@ -138,6 +140,6 @@ var Mundo = (M => {
   // placa de madeira com os dois nomes, do mesmo tamanho, apontando cada um para um lado
   function placaNomes() { const J = junta(); J.add(tubo([[0, 0, 0], [.02, 1.75, 0]], [.09, .085]), MAD2).add(bola(.12), "#ffc83a", { p: [.02, 1.8, 0] }); const S = [[-.95, .2], [.62, .24], [.92, 0], [.62, -.24], [-.95, -.2]]; J.add(placa(S.map(([x, y]) => [-x, y]), .12, .03), "#e8a95c", { p: [0, 1.4, .12], r: [0, 0, .04] }).add(placa(S, .12, .03), "#e8a95c", { p: [0, .86, .12], r: [0, 0, -.04] }); return pronta(J); }
   function vaga(i) { const J = junta(); J.add(bola(.62, .07, .62), i ? "#ffb347" : "#5bd0ff", { p: [0, .05, 0], l: .5 }).add(bola(.44, .09, .44), "#ffffff", { p: [0, .06, 0], l: .6 }); return pronta(J); }
-  return { vaga, mascote, animaMascote, efeito, animaEfeito, dragao, vive, peca, animaPeca, ilha, nuvem, ilhota, placaNomes, RAIO };
+  return { CORD, vaga, mascote, animaMascote, efeito, animaEfeito, dragao, vive, peca, animaPeca, ilha, nuvem, ilhota, placaNomes, RAIO };
 })(typeof Motor !== "undefined" ? Motor : require("./motor3d.js"));
 if (typeof module !== "undefined") module.exports = Mundo;

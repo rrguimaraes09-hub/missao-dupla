@@ -4,11 +4,11 @@ var Casa = (() => {
   const CH = "missao-casa", clona = x => JSON.parse(JSON.stringify(x));
   const novoId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join("");
   // cod: código da família; dono: 0 e 1 meninos, 2 e 3 adultos; n: último registro recebido; base: o jogo até ele; pend: o que falta subir
-  const VER = 1;                                           // muda quando entra um tipo novo de registro
+  const VER = 2;                                           // muda quando entra um registro novo ou muda uma conta do jogo
   let E = { cod: "", dono: null, n: 0, base: null, pend: [], foto: 0 }, L = null;
-  try { E = { ...E, ...JSON.parse(localStorage.getItem(CH) || "{}") }; if (E.velho && E.ver !== VER) { E.base = null; E.n = 0; E.velho = 0; } } catch { }
-  E.ver = VER;                                             // versão antiga que recebeu algo que não conhecia refaz tudo depois de atualizar
-  const guarda = () => { try { localStorage.setItem(CH, JSON.stringify(E)); return true; } catch { return false; } };
+  try { E = { ...E, ...JSON.parse(localStorage.getItem(CH) || "{}") }; if (E.cod && E.base && E.ver !== VER) E.refaz = 1; } catch { }
+  E.ver = VER; delete E.velho; let velha = null;             // depois de atualizar, refaz o jogo desde o primeiro registro, para os quatro celulares ficarem iguais; até conseguir, mostra o que tinha
+  const guarda = () => { try { localStorage.setItem(CH, JSON.stringify(velha ? { ...E, ...velha } : E)); return true; } catch { return false; } };
   const M = { ligado: Banco.ligado, online: null, erro: "", cedo: true, desvio: 0, rapido: false, visto: 0, gente: {}, ultima: 0 };
   const feitos = {};                                       // resultado do que este celular já mostrou
   let rec = {}, tm = 0, indo = false, falhas = 0, denovo = false, ultP = 0;
@@ -18,10 +18,10 @@ var Casa = (() => {
     for (const [n, s, j] of rs) {
       let o; try { o = JSON.parse(j); } catch { continue; }
       const meu = E.pend.some(p => p.i === o.i) || o.i in feitos, antes = feitos[o.i];
-      const r = L.aplica({ ...o, t: Math.min(+o.t || s, s + 60e3) }, !meu && !prim); E.pend = E.pend.filter(p => p.i !== o.i); E.n = n;
+      const r = L.aplica({ ...o, t: Math.min(+o.t || s, s + 60e3) }, !meu && !(velha ? n <= velha.n : prim)); E.pend = E.pend.filter(p => p.i !== o.i); E.n = n;
       if (meu && antes && r === false) L.recusou?.(o); delete feitos[o.i];
     }
-    if (M.velho) E.velho = 1; E.base = clona(L.estado()); for (const o of E.pend) L.aplica(o, false);
+    E.base = clona(L.estado()); for (const o of E.pend) L.aplica(o, false);
   }
   async function volta1() {
     let mudou = false;
@@ -38,16 +38,18 @@ var Casa = (() => {
     clearTimeout(tm); if (!M.ligado || !E.cod || !L) return; if (indo) { denovo = true; return; } indo = true; denovo = false;
     let espera = Banco.vivo() ? 12000 : M.rapido ? 850 : 4000;
     try {
-      if (!E.base) {                                       // celular novo: começa pelo retrato guardado
+      if (!E.base || E.refaz) {                            // celular novo: começa pelo retrato guardado, se ele for desta versão
         const f = await Banco.foto(E.cod); if (f.erro) throw Object.assign(new Error(f.erro), { cod: 1 });
-        E.base = f.foto ? JSON.parse(f.foto) : L.zero(); E.n = E.foto = f.ate; if (f.foto) { L.poe(clona(E.base)); for (const o of E.pend) L.aplica(o, false); }
+        let b = null; try { b = JSON.parse(f.foto); if (b?.fv !== VER) b = null; else delete b.fv; } catch { b = null; }
+        if (E.refaz) velha = { base: E.base, n: E.n, foto: E.foto }; E.base = b || L.zero(); E.n = E.foto = b ? f.ate : 0; if (b && !velha) { L.poe(clona(E.base)); for (const o of E.pend) L.aplica(o, false); }
       }
-      const mudou = await volta1();
+      let mudou = await volta1(); if (velha) { velha = null; E.refaz = 0; L.poe(clona(E.base)); for (const o of E.pend) L.aplica(o, false); mudou = true; }
       const volta = M.online !== true; if (volta && M.online === false) Banco.ouve(E.cod, ja);   // a linha pode ter perdido recados
        M.online = true; M.erro = ""; falhas = 0; M.ultima = Date.now(); const prim = M.cedo; M.cedo = false; guarda();
       if (mudou || volta || prim) L.mudou(mudou); 
-      if (E.n - E.foto > 150) { const n = E.n; await Banco.guardaFoto(E.cod, n, JSON.stringify(E.base)); E.foto = n; guarda(); }
+      if (E.n - E.foto > 150) { const n = E.n; await Banco.guardaFoto(E.cod, n, JSON.stringify({ ...E.base, fv: VER })); E.foto = n; guarda(); }
     } catch (e) {
+      if (velha) { Object.assign(E, velha); velha = null; L.poe(clona(E.base)); for (const o of E.pend) L.aplica(o, false); }
       const antes = M.online; M.online = false; M.erro = e.cod ? "codigo" : "rede"; falhas++; espera = Math.min(60000, 3000 * 2 ** Math.min(falhas, 4)); if (antes !== false) L.mudou(false);
     }
     indo = false; if (denovo && M.online) espera = 0; if (!document.hidden) tm = setTimeout(vai, espera);
@@ -60,7 +62,7 @@ var Casa = (() => {
     liga(l) { L = l; if (E.base) { L.poe(clona(E.base)); for (const o of E.pend) L.aplica(o, false); } if (M.ligado && E.cod) Banco.ouve(E.cod, ja); vai(); },
     op(o) { o = { i: novoId(), t: agoraS(), d: E.dono, ...o }; const r = L.aplica(o, true); if (r === false) return r; feitos[o.i] = 1; E.pend.push(clona(o)); guarda(); ja(); return r; },
     recado(k, v) { rec[k] = JSON.stringify(v); if (indo) denovo = true; else ja(); },
-    async entra(cod) { cod = cod.toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1"); const f = await Banco.foto(cod); if (f.erro) return false; E = { cod, dono: null, n: 0, base: null, pend: E.base && !E.cod ? E.pend : [], foto: 0 }; M.erro = ""; M.cedo = true; guarda(); Banco.ouve(E.cod, ja); await vai(); return true; },
+    async entra(cod) { cod = cod.toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1"); const f = await Banco.foto(cod); if (f.erro) return false; E = { cod, dono: null, n: 0, base: null, pend: E.base && !E.cod ? E.pend : [], foto: 0, ver: VER }; M.erro = ""; M.cedo = true; guarda(); Banco.ouve(E.cod, ja); await vai(); return true; },
     esquece() { Banco.para(); E.cod = ""; M.erro = ""; guarda(); }, deQuem(d) { E.dono = d; guarda(); ultP = 0; ja(); },
     aqui: d => agoraS() - (M.gente[d] || 0) < 26000, rapido(v) { if (M.rapido !== v) { M.rapido = v; if (v) ja(); } }, agora: agoraS, ja, vai
   };

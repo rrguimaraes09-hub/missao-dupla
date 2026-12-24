@@ -36,7 +36,7 @@ const reaisPadrao = () => REAIS.map(([t, p, q]) => ({ id: id(), t, p, q }));
 const norma = s => { const n = { ...novo(), ...s }; n.jog = n.jog.map(j => ({ ...jogador(), ok: !!j.hero, ...j })); if (n.pai && !n.pai.vistoP) n.pai.vistoP = n.pai.visto ? [1, 1] : [0, 0]; n.reais ||= reaisPadrao(); n.adt = novo().adt.map((a, i) => ({ ...a, ...n.adt?.[i] })); n.rot = { ...novo().rot, ...n.rot }; n.premioD = { ...novo().premioD, ...n.premioD }; delete n.fim; delete n.ini; delete n.guardado; delete n.mins; if (n.pronto && !n.ultDia) n.ultDia = soma(iso(), agoraMin() >= n.rot.ate * 60 ? 0 : -1); return n; };   // jogo salvo antigo ganha o que é novo, sem perder nada
 const novo = () => ({
   v: 1, pronto: false, pin: "", mudo: false, dragao: "", gemas: 0, total: 0, paz: 0, base: [], sono: null,
-  cofre: 0, duo: [], reais: null, pedidos: [], nivCls: 3, diasCls: 7,
+  cofre: 0, cofreDe: [0, 0], duo: [], reais: null, pedidos: [], nivCls: 3, diasCls: 7,
   mundo: 0, mundos: {}, abreMundo: 3, tam: 0, niv: {}, album: [], lutas: 2, luta: { dia: "", n: 0 }, vit: 0, pazUlt: "",
   fuso: "", props: [], rot: { de: 8, ate: 21, meta: 8, briga: 60 }, brigas: [], ultDia: "", fezPazes: "",
   adt: [{ n: "Pai" }, { n: "Mãe", pin: "" }], hist: [],     // S.pin é o do primeiro adulto; o segundo cria o dele dentro da área
@@ -133,7 +133,7 @@ const HIST = {
   briga: h => `registrou a briga das ${hr(h.min)}${h.tarde ? ", que chegou depois do fim do dia e não mudou nada" : ""}`, mesma: h => `disse que a briga das ${hr(h.min)} era a mesma`, duas: h => `disse que a briga das ${hr(h.min)} era outra`, desfez: h => `desfez a briga das ${hr(h.min)}${h.de !== h.a ? `, que ${esc(nomeA(h.de))} registrou` : ""}`,
   ok: h => `aprovou ${esc(h.t)} (${quem(h.q)})`, nao: h => `disse ainda não para ${esc(h.t)} (${quem(h.q)})`,
   deu: h => `entregou ${esc(h.t)} (Dupla)`, pdeu: h => `entregou ${esc(h.t)} (${quem(h.q)})`, pnao: h => `recusou ${esc(h.t)} e devolveu as moedas (${quem(h.q)})`,
-  gesto: () => "mandou um baú por um gesto legal", pin: h => h.de === h.a ? "criou o próprio PIN" : `abriu a criação do PIN de ${esc(nomeA(h.de))}`
+  dev: h => `devolveu ${h.n} moedas do cofre (${quem(h.q)})`, gesto: () => "mandou um baú por um gesto legal", pin: h => h.de === h.a ? "criou o próprio PIN" : `abriu a criação do PIN de ${esc(nomeA(h.de))}`
 };
 const historico = () => { const l = [...S.hist].reverse(), v = V.hist ? l : l.slice(0, 5); return `<div class="cx"><h3>Quem decidiu</h3>${v.length ? v.map(h => `<div class="dec"><b>${esc(nomeA(h.a))}</b> ${HIST[h.k](h)}<small>${quandoH(h.em)}</small></div>`).join("") : "<p>Brigas, missões e prêmios aparecem aqui, com o nome de quem registrou.</p>"}${l.length > 5 ? B("hist", V.hist ? "Mostrar menos" : `Ver as ${l.length} últimas`, "b p") : ""}</div>`; };
 function gemas(n) {
@@ -344,7 +344,7 @@ const T = {
     const olha = menino() ? "" : `<p class="nota">Você está só olhando. Quem constrói são os meninos.</p>`, ilha = `${olha}<p class="nota">${S.mundo ? "O reino" : "A ilha"} é dos dois. Combinem o que construir primeiro.</p>${viagem()}${px ? `<div class="cofre cresce">${ui("ilha")}<div style="flex:1"><h3>Aumentar: ${px[0]}</h3><small>Abre ${daqui(Arte.BASE).filter(b => b.a === w.tam + 1).map(b => b.nome.toLowerCase()).join(" e ")}</small></div>${B("j:expande", ui("cristal") + px[1], "p", menino() && S.gemas >= px[1] ? 'style="width:auto"' : 'style="width:auto" disabled')}</div>` : ""}${areas().slice(0, w.tam + 1).map(([n], a) => [n, a]).reverse().map(([n, a]) => `<div class="tit"><h3>${n}</h3></div><div class="itens">${daqui(Arte.BASE).filter(b => (b.a || 0) === a).map(it).join("")}</div>`).join("")}`;
     const preco = (x, a) => B(a, ui("moeda") + (S.cofre >= x.p ? x.p : `${x.p} · faltam ${x.p - S.cofre}`), "p" + (S.cofre >= x.p ? "" : " mini"), menino() && S.cofre >= x.p ? "" : "disabled");
     const cofre = `<div class="cofre">${ui("cofre")}<div style="flex:1"><h3>Cofre da dupla</h3><span class="lin">${ui("moeda")}<b style="font-size:26px">${S.cofre}</b></span></div></div><div class="duo" style="margin:10px 0 16px">${ordem().map(p => `<div class="it">${cab(p)}${esc(S.jog[p].nome)}<div class="lin">${[5, 20].map(n => B(`poupa:${p}:${n}`, "+" + n, "p", p === dono() && S.jog[p].moedas >= n ? "" : "disabled")).join("")}</div></div>`).join("")}</div>
-      ${ped.map(x => `<div class="premio livre"><div class="n">${ui("ampulheta")}</div><div><h3>${esc(x.t)}</h3><span>Comprado! Mostrem para um adulto.</span></div></div>`).join("")}
+      ${!menino() && S.cofre ? `<p class="nota">Para devolver moedas a um deles, abra o cadeado, na aba Agora.</p>` : ""}${ped.map(x => `<div class="premio livre"><div class="n">${ui("ampulheta")}</div><div><h3>${esc(x.t)}</h3><span>Comprado! Mostrem para um adulto.</span></div></div>`).join("")}
       <div class="tit"><h3>Para o dragão e a ilha</h3></div><div class="itens">${Arte.DUO.map(d => `<div class="it">${d.id.startsWith("dr_") ? `<img class="ft" src="img/u-${d.id}.webp" alt="">` : Arte.peca(d.id)}<b>${d.nome}</b>${S.duo.includes(d.id) ? B("", ui("ok") + "É de vocês", "v p", "disabled") : preco(d, "j:duo:" + d.id)}</div>`).join("")}</div>
       ${VENDE ? `<div class="tit"><h3>Para fazer em família</h3></div>` : ""}${(VENDE ? S.reais : []).filter(r => r.q === "d" && r.t.trim()).map(r => `<div class="premio"><div class="n">${fig("estrela")}</div><div style="flex:1"><h3>${esc(r.t)}</h3></div><button class="btn p" style="width:auto;flex:none" data-a="j:real:${r.id}" ${menino() && S.cofre >= r.p ? "" : "disabled"}>${ui("moeda")}${r.p}</button></div>`).join("")}`;
     return topo(`<h2 style="color:#fff;flex:1">Da dupla</h2>${cf ? "" : `<div class="pill">${ui("cristal")}${S.gemas}</div>`}`) + `<div class="chips"><button data-a="sub:" class="${cf ? "" : "on"}">${ui("martelo")}Construir</button><button data-a="sub:cofre" class="${cf ? "on" : ""}">${ui("cofre")}Cofre</button></div><div class="rola">${cf ? cofre : ilha}</div>` + nav();
@@ -552,6 +552,7 @@ const ADULTO = {
     return guia + av + `<div class="cx">${st}</div><div class="cx"><h3>${es.length ? `${es.length} ${es.length > 1 ? "missões esperando" : "missão esperando"}` : "Nenhuma missão esperando"}</h3>${es.map(f => `<div style="border-top:2px solid #e3e9f2;padding-top:10px" class="col"><div class="lin">${fig(f.ic)}<div style="flex:1"><b>${esc(f.t)}</b><br>${quem(f.q)}</div></div>${recusa(recusaM(f), "já disse ainda não")}<div class="lin">${B("ad:ok:" + f.id, ui("ok") + "Aprovar", "v p")}${B("ad:nao:" + f.id, "Ainda não", "b p")}</div></div>`).join("")}${es.length > 1 ? B("ad:todas", "Aprovar todas", "p") : ""}</div>
       ${ped.length ? `<div class="cx"><h3>Prêmio comprado com moedas</h3>${ped.map(x => `<div style="border-top:2px solid #e3e9f2;padding-top:10px" class="col"><div><b>${esc(x.t)}</b><br>${quem(x.q)}, ${x.p} moedas</div>${recusa(recusaP(x), "já recusou este prêmio")}<div class="lin">${B("ad:pdeu:" + x.id, "Entreguei", "v p")}${B("ad:pvolta:" + x.id, "Devolver moedas", "b p")}</div></div>`).join("")}</div>` : ""}
       ${pr.length || livresD().length ? `<div class="cx"><h3>Prêmio para entregar</h3>${livresD().map(f => `<div class="lin"><span style="flex:1"><b>${esc(preD(f))}</b><br>${f === 5 ? "Eles venceram a aventura final" : `Prêmio do dragão ${Arte.FASES[f]}`}</span><button class="btn v p" style="width:auto;flex:none" data-a="ad:deu:D${f}">Entreguei</button></div>`).join("")}${pr.map(k => `<div class="lin"><span style="flex:1">${esc(S.premios[k])}</span><button class="btn v p" style="width:auto;flex:none" data-a="ad:deu:${k}">Entreguei</button></div>`).join("")}</div>` : ""}
+      ${ordem().some(noCofre) ? `<div class="cx"><h3>Cofre da dupla: ${S.cofre} moedas</h3><p>Alguém guardou sem querer? Devolva para quem colocou.</p>${ordem().filter(noCofre).map(p => { const m = noCofre(p), l = [m]; for (let k = Math.ceil(m / 5) * 5 - 5; k > 0; k -= 5) l.push(k); return `<div style="border-top:2px solid #e3e9f2;padding-top:10px" class="col"><div><b>${esc(S.jog[p].nome)}</b> tem ${m} no cofre</div><div class="lin"><select id="dv-${p}" style="width:92px;flex:none" aria-label="Quantas moedas devolver para ${esc(S.jog[p].nome)}">${l.map(k => `<option>${k}</option>`).join("")}</select>${B("devolve:" + p, "Devolver", "p")}</div></div>`; }).join("")}</div>` : ""}
       <div class="cx"><h3>Viu um gesto legal entre eles?</h3><p>Mande um baú surpresa com 3 cristais para a dupla.</p>${B("ad:gesto", fig("coracao") + "Mandar baú", "p")}</div>${historico()}`;
   },
   missoes() {
@@ -750,11 +751,13 @@ const dizSeg = () => { const j = S.jog[V.sg.p]; if (j.modo === "fig") fala(j.pin
 const oi = p => { const j = S.jog[p]; if ((V.oi ||= {})[p]) return; V.oi[p] = 1; fala(j.modo === "fig" ? `Oi, ${j.nome}! Toque em uma figura para ouvir a missão.` : `Oi, ${j.nome}!`); };
 let toque = Date.now(); const OCIOSO_AD = 5 * 60e3;
 const J_ = p => S.jog[p], itemDe = i => Arte.ITENS.find(x => x.id === i);
+const gastaCofre = n => { const d = S.cofreDe; S.cofre -= n; const b = Math.min(d[1], n - Math.min(d[0], Math.ceil(n / 2))), a = Math.min(d[0], n - b); S.cofreDe = [d[0] - a, d[1] - b]; };   // compra da dupla: metade de cada um, até onde cada um tem
+const noCofre = p => Math.min(S.cofreDe[p], S.cofre);
 const CORE = {   // decisões da dupla: só acontecem depois do sim dos dois
   dupla(m) { const x = S.missoes.find(q => q.id === m); if (!x || daMissao(x)) return false; faz(x); },
   pazes() { const l = semPazes(); if (!l.length && !dorme0()) return false; const antes = pazDe(iso()); S.sono = null; l.forEach(b => b.pazes = true); return { g: Math.round(pazDe(iso()) - antes) }; },
-  duo(d) { const x = Arte.DUO.find(i => i.id === d); if (!x || S.cofre < x.p || S.duo.includes(d)) return false; S.cofre -= x.p; S.duo.push(d); },
-  real(i) { const x = S.reais.find(q => q.id === i); if (!x || S.cofre < x.p) return false; S.cofre -= x.p; S.pedidos.push({ id: id(), q: "d", t: x.t, p: x.p, st: "espera", dia: hoje() }); },
+  duo(d) { const x = Arte.DUO.find(i => i.id === d); if (!x || S.cofre < x.p || S.duo.includes(d)) return false; gastaCofre(x.p); S.duo.push(d); },
+  real(i) { const x = S.reais.find(q => q.id === i); if (!x || S.cofre < x.p) return false; gastaCofre(x.p); S.pedidos.push({ id: id(), q: "d", t: x.t, p: x.p, st: "espera", dia: hoje() }); },
   voo() { if (!S.mundo && !podeVoar()) return false; const de = S.mundo, novo = !de && !S.mundos[1]; if (novo) { S.mundos[1] = { tam: 0, base: [], niv: {} }; S.baus.push({ id: id(), q: "d", g: 40, c: 0, t: "Presente do Reino dos Cristais" }); } S.mundo = de ? 0 : 1; return { de, novo }; },
   expande() { const w = terra(), a = areas()[w.tam + 1]; if (!a || S.gemas < a[1]) return false; S.gemas -= a[1]; w.tam++; },
   melhora(i) { const b = Arte.BASE.find(x => x.id === i), n = terra().niv[i] || 1; if (!b || !terra().base.includes(i) || n > 2) return false; const p = custoMelhora(b); if (S.gemas < p) return false; S.gemas -= p; terra().niv[i] = n + 1; },
@@ -781,7 +784,7 @@ const OPS = {
   nao(i) { const f = S.feitas.find(x => x.id === i); if (!f || f.st !== "espera") return false; S.feitas = S.feitas.filter(x => x !== f); anota("nao", { t: f.t, q: f.q, m: f.m }); },
   deu(k) { const d = String(k)[0] === "D" ? +String(k)[1] : 0; if (S.entregues[k] || d && !livresD().includes(d)) return false; S.entregues[k] = true; anota("deu", { t: d ? preD(d) : S.premios[k] }); },
   pdeu(i, sabe) { const x = S.pedidos.find(q => q.id === i); if (!x || x.st !== "espera") return false; const h = recusaP(x); if (doOutroA(h) && sabe !== h.em) return false; x.st = "ok"; anota("pdeu", { t: x.t, q: x.q }); },
-  pnao(i) { const x = S.pedidos.find(q => q.id === i); if (!x || x.st !== "espera") return false; if (x.q === "d") S.cofre += x.p; else J_(x.q).moedas += x.p; S.pedidos = S.pedidos.filter(o => o !== x); anota("pnao", { t: x.t, q: x.q }); },
+  pnao(i) { const x = S.pedidos.find(q => q.id === i); if (!x || x.st !== "espera") return false; if (x.q === "d") { S.cofre += x.p; S.cofreDe = [S.cofreDe[0] + Math.ceil(x.p / 2), S.cofreDe[1] + Math.floor(x.p / 2)]; } else J_(x.q).moedas += x.p; S.pedidos = S.pedidos.filter(o => o !== x); anota("pnao", { t: x.t, q: x.q }); },
   trocacls() { S.jog.forEach(j => j.clsEm = 0); }, tirapin(p) { J_(p).pin = ""; },
   pinad(a, v) { if (a) S.adt[1].pin = v; else S.pin = v; anota("pin", { de: a }); }, pinj(p, v) { J_(p).pin = v; },
   mnova(q) { const m = { id: id(), q, t: "", ic: "estrela", c: 5 }; S.missoes.push(m); return m.id; }, mfig(i, f) { const m = S.missoes.find(x => x.id === i); if (!m) return false; m.ic = f; }, mx(i) { S.missoes = S.missoes.filter(m => m.id !== i); },
@@ -806,7 +809,8 @@ const OPS = {
   vira(p, i) { if (!podeClasse(p) || faltaTroca(p)) return false; const j = J_(p); j.cls = i; j.clsEm = agora(); j.clsCor = ""; j.chapeu = true; j.hab.on = ""; ["cabeca", "mao", "costas"].forEach(k => delete j.on[k]); },
   cor(p, c) { J_(p).clsCor = "#" + c; }, chapeu(p, v) { J_(p).chapeu = v; }, tira(p) { const o = J_(p).on; J_(p).on = o.festa ? { festa: o.festa } : {}; },
   hab(p) { const j = J_(p), c = classe(p); if (!c || j.hab.dia === hoje() || j.hab.on) return false; j.hab = { dia: hoje(), on: c.id }; },
-  poupa(p, n) { const j = J_(p); if (!(n > 0) || j.moedas < n) return false; j.moedas -= n; S.cofre += n; },
+  poupa(p, n) { const j = J_(p); if (!(n > 0) || j.moedas < n) return false; j.moedas -= n; S.cofre += n; S.cofreDe[p] += n; },
+  devolve(p, n) { if (!(n > 0) || !(n <= noCofre(p))) return false; S.cofre -= n; S.cofreDe[p] -= n; J_(p).moedas += n; anota("dev", { n, q: p }); },
   real(p, i) { const j = J_(p), x = S.reais.find(q => q.id === i); if (!x || j.moedas < x.p) return false; j.moedas -= x.p; S.pedidos.push({ id: id(), q: p, t: x.t, p: x.p, st: "espera", dia: hoje() }); },
   usa(p, i, v) { const j = J_(p), it = itemDe(i); if (!j.itens.includes(i)) return false; if (v) j.on[it.slot] = i; else delete j.on[it.slot]; },
   compra(p, i) { const j = J_(p), it = itemDe(i); if (!it || j.moedas < it.p || j.itens.includes(i)) return false; j.moedas -= it.p; j.itens.push(i); j.on[it.slot] = i; },
@@ -981,6 +985,7 @@ const A = {
   tira(p) { op("tira", +p); som("toque"); pinta(); },
   hab(p) { const j = S.jog[p], c = classe(p); if (op("hab", +p) === false) return; som("festa"); confete(22, 25, 30); if (j.modo === "fig") fala(`${c.h} ligada!`); V.dance = "giro"; pinta(); setTimeout(() => { V.dance = ""; if (V.t === "h" + p && !V.j) pinta(); }, 1600); },
   poupa(p, n) { if (op("poupa", +p, +n) === false) return; som("moeda"); confete(8, 50, 25); pinta(); },
+  devolve(p) { const n = +$("#dv-" + p).value; if (op("devolve", +p, n) === false) { naoDeu(); return; } som("moeda"); aviso(`${n} moedas voltaram para ${S.jog[p].nome}.`); pinta(); },
   real(p, i) { janela(null); if (op("real", +p, i) === false) { naoDeu(); return; } som("bau"); confete(20); pinta(); },
   provar(i) { V.pv = i; som("toque"); const x = Arte.ITENS.find(q => q.id === i); if (x.slot === "festa") pinta(); else dança("pulo"); if (S.jog[V.q].modo === "fig") A.diz2(i, 1); },
   usa(p, i) { op("usa", +p, i, S.jog[p].on[itemDe(i).slot] !== i); som("toque"); pinta(); },
@@ -1055,7 +1060,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) desca
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); V.inst = e; if (V.t === "capa") pinta(); });
 let antesS = "";
 Casa.liga({
-  zero: () => norma({}), poe: s => { S = s.premioD && s.fin !== undefined ? s : norma(s); }, estado: () => S, aplica, recado, recusou: () => setTimeout(naoDeu, 50),
+  zero: () => norma({}), poe: s => { S = s.premioD && s.fin !== undefined && s.cofreDe ? s : norma(s); }, estado: () => S, aplica, recado, recusou: () => setTimeout(naoDeu, 50),
   mudou(teve) {                                            // chegou coisa de outro celular: redesenha só se mudou e sem atrapalhar quem digita
     const a = JSON.stringify(S) + Casa.M.online + Casa.M.erro, igual = a === antesS; antesS = a; if (igual && V.t !== "capa") { proxima(); return; }
     if (["luta", "voo", "abre", "pronto", "dono", "seg", "cria"].includes(V.t) || document.activeElement?.matches("input,textarea,select")) return;

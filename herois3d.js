@@ -208,10 +208,12 @@ var Herois = (M => {
       const e = esc(c, .62); T.add(torno([[.66, -.32], [.64, -.24], [.44, .1], [.37, .36]], 24), e, { p: [0, 0, 0], s: [1, 1, .85] }).add(torno([[.64, -.035], [.69, 0], [.64, .05]], 24), c, { p: [0, -.28, 0], s: [1, 1, .85] }).add(torno([[.36, -.1], [.52, 0], [.4, .14]], 24), c, { p: [0, .56, -.02], s: [1, 1, .95] });
       T.add(torno([[.41, -.05], [.455, 0], [.4, .06]], 24), "#6b3f1e", { p: [0, .12, 0], s: [1, 1, .88] }); for (const y of [.42, .3]) T.par(l => tubo([[.03 * l, 0, .01], [.17 * l, .02, 0], [.3 * l, -.03, -.09]], [.03, .032, .02], 8, 8), OSSO, { p: [0, y, .4], b: .3 }); T.add(bola(.045, .13, .04), OSSO, { p: [0, .36, .42], b: .3 }); caveira(T, c, .36, .13, .38, 0);
     },
-    vampiro(T, c) {
+    vampiro(T, c, g = 1) {                     // no herói largo, a capa abre mais e passa por cima dos ombros
+      const L = g > 1.3 ? 1.3 : 1, H = g > 1.3 ? .92 : 1;
       T.add(torno([[.45, -.12], [.46, -.05], [.41, .06]], 24), "#241a2e", { p: [0, .05, 0], s: [1, 1, .88] }).add(caixa(.16, .13, .06, .03), "#ffc83a", { p: [0, .05, .41], b: 1 });
-      T.add(M.malha(34, 18, (u, v) => { const f = v < .5 ? 0 : 1, t = f ? 2 - v * 2 : v * 2, a = (u < .5 ? u * 2 : 2 - u * 2) * 2 - 1, w = .5 + t * .72, g = a * 1.62; return [sin(g) * w * 1.04, .66 - t * 1.32 + (t > .96 ? abs(sin(a * 9.4)) * .1 : 0), -cos(g) * w * .86 - .04 - (f ? .05 : 0) + sin(a * 12) * .035 * t]; }), esc(c, .82), { b: .4, l: .3 });
-      T.add(M.malha(26, 10, (u, v) => { const f = v < .5 ? 0 : 1, t = f ? 2 - v * 2 : v * 2, a = (u < .5 ? u * 2 : 2 - u * 2) * 2 - 1, g = a * 1.95, r = .5 + t * .42; return [sin(g) * r, .56 + t * (.52 + abs(a) * .16), -cos(g) * r * .92 - (f ? .045 : 0)]; }), (x, y, z) => y > 1.09 ? "#ffc83a" : esc(c, .82), { b: .5, l: .25 });
+      T.add(M.malha(34, 18, (u, v) => { u = 1 - u; const f = v < .5 ? 0 : 1, t = f ? 2 - v * 2 : v * 2, a = u * 2 - 1, w = .5 + t * .72, g = a * 1.62; return [sin(g) * w * 1.04 * L, .66 - t * 1.32 * H + (t > .96 ? abs(sin(a * 9.4)) * .1 : 0), -cos(g) * w * .86 - .04 + (f ? .08 : 0) + sin(a * 12) * .035 * t]; }), esc(c, .9), { b: .4, l: .5 });
+      T.add(M.malha(26, 10, (u, v) => { u = 1 - u; const f = v < .5 ? 0 : 1, t = f ? 2 - v * 2 : v * 2, a = u * 2 - 1, g = a * 1.95, r = .5 + t * .42; return [sin(g) * r, .56 + t * (.52 + abs(a) * .16), -cos(g) * r * .92 - (f ? .045 : 0)]; }), (x, y, z) => y > 1.09 ? "#ffc83a" : esc(c, .82), { b: .5, l: .25 });
+      T.par(l => M.malha(14, 12, (u, v) => { if (l < 0) u = 1 - u; const f = v < .5 ? 0 : 1, t = f ? 2 - v * 2 : v * 2, a = u * 1.9 - .55, r = .3 + t * (.42 + (L - 1) * .42); return [l * (.12 + cos(a) * r), .6 + sin(t * 1.6) * .1 - t * t * .34 + (f ? -.07 : 0), sin(a) * r * .8]; }), esc(c, .9), { b: .5, l: .22 });
       T.add(placa([[-.16, .2], [.16, .2], [.1, -.02], [0, -.12], [-.1, -.02]], .06, .025), W, { p: [0, .42, .38], r: [-.05, 0, 0] }).add(bola(.085, .1, .05), c, { p: [0, .52, .43], b: 2, l: .4 }).par(l => tubo([[.06 * l, .56, .4], [.24 * l, .6, .32], [.38 * l, .6, .12]], [.04, .045, .04], 8, 8), "#ffc83a", { b: 1 });
     }
   };
@@ -312,7 +314,7 @@ var Herois = (M => {
     CAB[hero](H, c, tampa === "topo" && (hero === "faisca" || hero === "zuca") && cls !== "mago" && !on.cabeca ? "" : tampa, o.corte || hum);
     if (hero === "orbi" && (on.cabeca || comClasse)) { const q = H.filho("chap", [0, .13, 0]); q.g.scale.set(1.03, 1.03, 1.03); (on.cabeca ? CABECA[on.cabeca] : CHAPEU[cls])(q, kc); }
     else if (on.cabeca) CABECA[on.cabeca](H); else if (comClasse) CHAPEU[cls](H, kc);
-    if (cls) { const q = Tt.filho("classe", [0, 0, 0]); q.g.scale.set(g * (g > 1.3 ? cls === "vampiro" ? .84 : 1.02 : 1.04), B.th, g * 1.06); ROUPA[cls](q, kc); }
+    if (cls) { const q = Tt.filho("classe", [0, 0, 0]); q.g.scale.set(g * (g > 1.3 ? cls === "vampiro" ? .84 : 1.02 : 1.04), B.th, g * 1.06); ROUPA[cls](q, kc, g); }
     if (on.costas) { const q = Tt.filho("costas", [0, .3 * (B.th - 1), -.3 * (g - 1)]); q.g.scale.setScalar(max(1, g * .85)); COSTAS[on.costas](q); }
     if (on.rosto) { const [y, z] = ALT[hero], q = H.filho("rosto", [0, y, 0]); ROSTO[on.rosto](q, z); }
     pronta(R); R.arma = !!arma; R.tipo = hero; R.arma2 = on.mao || cls; pose(R, 0); return R;

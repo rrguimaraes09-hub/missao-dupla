@@ -30,7 +30,9 @@ var Arte = (() => {
     { id: "ninja", nome: "Ninja", cor: "#2b2f55", h: "Passo silencioso", ic: "vento", d: "O próximo dia de paz dá 5 cristais a mais para a dupla." },
     { id: "arqueiro", nome: "Arqueiro", cor: "#2fae4a", h: "Flecha certeira", ic: "maos", d: "A próxima missão da dupla dá 5 cristais a mais." },
     { id: "inventor", nome: "Inventor", cor: "#ff8a1c", h: "Máquina de presentes", ic: "bau", d: "O próximo baú do parceiro dá 3 moedas a mais para cada um." },
-    { id: "guardiao", nome: "Guardião", cor: "#2f7bff", h: "Escudo da paz", ic: "coracao", d: "Se tiver briga, ela desconta só metade do tempo. Se não tiver, você ganha 5 moedas no dia de paz." }
+    { id: "guardiao", nome: "Guardião", cor: "#2f7bff", h: "Escudo da paz", ic: "coracao", d: "Se tiver briga, ela desconta só metade do tempo. Se não tiver, você ganha 5 moedas no dia de paz." },
+    { id: "necro", nome: "Necromante", cor: "#2fae4a", h: "Colheita das sombras", ic: "sombra", auto: 1, d: "A primeira vitória do dia dá 5 moedas a mais para você." },
+    { id: "vampiro", nome: "Vampiro", cor: "#e8323f", h: "Caçada da noite", ic: "morcego", auto: 1, d: "A primeira vitória do dia dá 5 cristais a mais para a dupla." }
   ];
   const CORES = ["#7a3cf0", "#e8323f", "#2b2f55", "#2fae4a", "#ff8a1c", "#2f7bff", "#ff5fa8", "#12b5a6"];
   // cores do dragão: a tinta e o tom dela, para o desenho parado acompanhar
@@ -102,6 +104,8 @@ var Arte = (() => {
     avatar: '<path d="M3 21l9-18 9 18z" fill="#7a3cf0"/><path d="M5 17h14l2 4H3z" fill="#ffd21f"/><path d="M12 8l1 2 2.200.3-1.600 1.500.4 2.200-2-1-2 1 .4-2.200-1.600-1.500 2.200-.3z" fill="#fff3a0"/>',
     espada: '<path d="M20 2l2 2-1 5-9.500 9.500-4-4L17 5z" fill="#dfe9f8"/><path d="M20 2l2 2-12.500 12.500-2-2z" fill="#fff"/><path d="M4.500 12.500l7 7-1.700 1.700-2.600-2.600L4 21.800 2.200 20l3.200-3.200-2.600-2.600z" fill="#ffb31a"/>',
     raio: '<path d="M14 1L4 14h6l-2 9 11-14h-7z" fill="#ffd21f" stroke="#14213d" stroke-width="1.200" stroke-linejoin="round"/>',
+    sombra: '<path d="M12 1.500c5 0 8.500 3.700 8.500 8.800V22l-3-2.300-2.700 2.300-2.800-2.300L9.200 22l-2.700-2.300-3 2.300V10.300C3.500 5.200 7 1.500 12 1.500z" fill="#0e6b3a"/><path d="M12 1.500c5 0 8.500 3.700 8.500 8.800V14C18 8 13 6 6 6.500 7.300 3.400 9.300 1.500 12 1.500z" fill="#2fae4a"/><ellipse cx="8.700" cy="11.500" rx="1.900" ry="2.500" fill="#c8ff6a"/><ellipse cx="15.300" cy="11.500" rx="1.900" ry="2.500" fill="#c8ff6a"/>',
+    morcego: '<path d="M12 8l1.500-3 1 2.200C17 4.500 20 4.500 23 6c-1 1.700-1 3.200-.6 5-1.900-.4-3.300.2-4.200 1.800-1.300-.7-2.400-.3-3.200 1.200L12 19l-3-5c-.8-1.500-1.900-1.900-3.200-1.200C4.900 11.200 3.500 10.600 1.600 11 2 9.200 2 7.700 1 6c3-1.500 6-1.500 8.500 1.200l1-2.200z" fill="#2b2036"/><circle cx="10.600" cy="10.400" r="1" fill="#ff4a5e"/><circle cx="13.400" cy="10.400" r="1" fill="#ff4a5e"/>',
     escudo: '<path d="M12 1.500l9 3v7c0 6-4 9.500-9 11.500-5-2-9-5.500-9-11.500v-7z" fill="#2f7bff"/><path d="M12 1.500v21.500c-5-2-9-5.500-9-11.500v-7z" fill="#5fa2ff"/><path d="M12 6l1.700 3.400 3.800.6-2.700 2.700.6 3.800-3.400-1.800-3.400 1.800.6-3.800L6.500 10l3.800-.6z" fill="#fff"/>',
     ampulheta: '<path d="M5 2h14v3H5zM5 19h14v3H5z" fill="#b77b3c"/><path d="M7 5h10c0 4-3 5.500-3 7s3 3 3 7H7c0-4 3-5.500 3-7S7 9 7 5z" fill="#dff6ff"/><path d="M8.500 8h7L12 12zM8 19c0-3 4-4 4-4s4 1 4 4z" fill="#ffb31a"/>'
   };

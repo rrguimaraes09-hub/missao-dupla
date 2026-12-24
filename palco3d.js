@@ -74,6 +74,9 @@ var Palco = (() => {
     [[-5, 4.6, -9, .9], [5.4, 5.6, -11, 1], [0, 7.4, -14, .8]].forEach(([x, y, z, s], i) => { const n = Mundo.nuvem(s); n.g.position.set(x, y, z); (L.nuv ||= []).push(n.g); c.add(n.g); });
     const luz = (cor, r) => { const m = new T.Mesh(new T.SphereGeometry(r, 18, 14), new T.MeshBasicMaterial({ color: cor, transparent: true, opacity: .95 })); m.visible = false; c.add(m); return m; };
     const tiro = luz("#ffe23a", .3), halo = luz("#fff7c0", .5); halo.material.opacity = .45; const esc = [0, 1].map(i => { const m = luz("#7fe3ff", 1.25); m.material.opacity = .32; m.position.set(i ? 1.75 : -1.75, 1.15, 1.7); return m; });
+    // sombra do Necromante: a mesma criatura, só o vulto dela, com a beirada acesa
+    const vulto = new T.ShaderMaterial({ transparent: true, depthWrite: true, uniforms: { a: { value: 1 } }, vertexShader: "varying vec3 n; varying vec3 v; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); n = normalize(normalMatrix * normal); v = normalize(-p.xyz); gl_Position = projectionMatrix * p; }", fragmentShader: "uniform float a; varying vec3 n; varying vec3 v; void main(){ float r = pow(1. - abs(dot(normalize(n), normalize(v))), 1.7); gl_FragColor = vec4(mix(vec3(.012, .11, .06), vec3(.62, 1., .2), r), a * (.86 + r * .14)); }" });
+    const chama = id => { if (L.som) { c.remove(L.som.g0); Motor.solta(L.som.g0); L.som = null; } Motor.det = .6; const x = Mundo.criatura(id); Motor.det = 1; const G = new T.Group(), fora = []; x.g.traverse(o => { if (!o.isMesh) return; if (o.material.side === T.BackSide) fora.push(o); else { o.material = vulto; o.castShadow = o.receiveShadow = false; } }); fora.forEach(o => o.parent.remove(o)); G.add(x.g); G.visible = false; x.g0 = G; c.add(G); L.som = x; };
     const fogo = Array.from({ length: 9 }, (_, i) => luz(["#ff8a1c", "#ffd21f", "#ff4f3a"][i % 3], .26));
     L.poe = o => {
       Motor.det = .8; if (L.k.m !== (o.mundo || 0)) { if (chao) { c.remove(chao.g); Motor.solta(chao.g); } chao = Mundo.ilha(0, o.mundo || 0); chao.g.scale.set(1.15, 1, 1.15); c.add(chao.g); L.k.m = o.mundo || 0; L.nuv.forEach(n => n.visible = !o.mundo); noite(l, o.mundo); if (o.mundo) { magia(l); if (!L.ast) { L.ast = Mundo.astros(); L.pla = Mundo.planeta(); L.pla.g.position.set(3.9, 4.6, -12); L.pla.g.scale.setScalar(.7); c.add(L.ast.g, L.pla.g); } } if (L.ast) L.ast.g.visible = L.pla.g.visible = !!o.mundo; }
@@ -83,12 +86,18 @@ var Palco = (() => {
       Motor.det = 1;
     };
     // o que acontece: golpe {q, cor, forte}, ataca {def:[a,b]}, cai, volta
-    L.faz = e => { e.t = L.t || agora(); L.ev.push(e); if (e.k === "cai") L.fim = e.t; if (e.k === "volta") L.fim = 0; };
+    L.faz = e => { e.t = L.t || agora(); if (e.k === "sombra") chama(e.id); L.ev.push(e); if (e.k === "cai") L.fim = e.t; if (e.k === "volta") L.fim = 0; };
     L.anda = t => {
-      L.t = t; L.ev = L.ev.filter(e => t - e.t < 1.5); let j = "parado", u = 0; tiro.visible = halo.visible = false; esc.forEach(m => m.visible = false); const mod = ["parado", "parado"], tm = [t, t + 1.7]; let treme = 0, sopra = 0; fogo.forEach(m => m.visible = false);
+      L.t = t; L.ev = L.ev.filter(e => t - e.t < 2); let j = "parado", u = 0; tiro.visible = halo.visible = false; esc.forEach(m => m.visible = false); const mod = ["parado", "parado"], tm = [t, t + 1.7]; let treme = 0, sopra = 0; fogo.forEach(m => m.visible = false); if (L.som) L.som.g0.visible = false;
       for (const e of L.ev) {
         const s = t - e.t;
         if (e.k === "golpe") { (e.q === 2 ? [0, 1] : [e.q]).forEach(q => { if (s < .75) { mod[q] = "pulo"; tm[q] = s; } }); if (s > .22 && s < .55) { const v = (s - .22) / .33, x0 = e.q === 2 ? 0 : e.q ? 1.5 : -1.5; tiro.visible = halo.visible = true; tiro.material.color.set(e.cor || "#ffe23a"); const r = e.forte ? 1.7 : 1; tiro.scale.setScalar(r); halo.scale.setScalar(r * 1.2); tiro.position.set(x0 * (1 - v), 1.5 + sin(v * PI) * .5, 1.4 - v * 2.6); halo.position.copy(tiro.position); } if (s >= .55 && s < 1.25) { j = "dor"; u = (s - .55) / .7; treme = e.forte ? .07 * (1 - u) : 0; } }
+        if (e.k === "golpe" && e.cura && s > .7 && s < 1.25) { const v = (s - .7) / .55, x1 = e.q ? 1.75 : -1.75; tiro.visible = halo.visible = true; tiro.material.color.set("#ff3d5e"); tiro.scale.setScalar(1.1 - v * .3); halo.scale.setScalar(1.3 - v * .4); tiro.position.set(x1 * v, 1.5 + sin(v * PI) * 1, -1.2 + v * 2.7); halo.position.copy(tiro.position); }
+        if (e.k === "sombra" && L.som && s < 1.95) {      // sobe do chão entre os dois heróis, avança e some na criatura
+          const x0 = e.q ? .3 : -.3, v = max(0, min(1, (s - .85) / .25)), f = v * v, G = L.som.g0, w = min(1, s / .5); if (s < .8) { mod[e.q] = "pulo"; tm[e.q] = s; }
+          G.visible = true; G.position.set(x0 * (1 - f), (1 - w) * -1.4 + sin(f * PI) * .5, 1.5 - f * 2.4); G.rotation.y = PI + (e.q ? -.6 : .6) * (1 - f * .8); const k = (.72 + f * .5) * (.4 + w * .6); G.scale.set(k, k, k); vulto.uniforms.a.value = s < 1.15 ? w : max(0, 1 - (s - 1.15) / .5);
+          Mundo.animaCriatura(L.som, t * 1.6, s < .6 ? "parado" : "ataca", s < .6 ? 0 : min(1, (s - .6) / .9)); if (s >= 1.1) { j = "dor"; u = min(1, (s - 1.1) / .75); treme = .08 * (1 - u); }
+        }
         if (e.k === "sopro") { if (s < 1.1) sopra = 1; if (s > .25 && s < 1.05) fogo.forEach((m, i) => { const v = ((s - .25) * 2.1 + i / fogo.length) % 1; if ((s - .25) * 2.1 < v - .02) return; m.visible = true; m.position.set(-1.7 + v * 1.6, 3.0 + sin(v * 9 + i) * .1 - v * 1.5, .25 - v * .5); m.scale.setScalar(.45 + v * 1.25); m.material.opacity = .95 - v * .45; }); if (s >= .5 && s < 1.25) { j = "dor"; u = (s - .5) / .75; treme = .05 * (1 - u); } }
         if (e.k === "ataca" && s < 1) { j = "ataca"; u = s; [0, 1].forEach(q => { if (s > .3) { if (e.def[q]) { esc[q].visible = true; esc[q].scale.setScalar(1 + sin((s - .3) * 14) * .05); } else tm[q] = -1; } }); }
       }

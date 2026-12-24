@@ -28,7 +28,7 @@ const PADRAO = {
   txt: [["Arrumar a cama e as minhas coisas", "cama", 5], ["Ler por 20 minutos", "livro", 10], ["Tomar banho sem ninguém lembrar", "banho", 5], ["Fazer 15 minutos de exercício", "bola", 10], ["Ajudar em uma tarefa da casa", "vassoura", 10], ["Desafio: ensinar algo que eu sei ao parceiro", "estrela", 20]],
   duo: [["Escolher uma brincadeira que os dois gostem", "dado", 10], ["Montar algo juntos", "blocos", 15], ["Dizer uma coisa legal um para o outro", "coracao", 5]]
 };
-const jogador = () => ({ ok: false, nome: "", pin: "", hero: "", vis: {}, modo: "", moedas: 0, xp: 0, itens: [], on: {}, cls: "", clsCor: "", chapeu: true, clsEm: 0, hab: { dia: "", on: "" } });
+const jogador = () => ({ ok: false, nome: "", pin: "", hero: "", vis: {}, modo: "", moedas: 0, xp: 0, itens: [], on: {}, cls: "", clsCor: "", chapeu: true, clsEm: 0, hab: { dia: "", on: "" }, sombras: {}, colheu: "" });
 // prêmios da vida real que custam moedas: exemplos, para a família trocar pelos dela
 const REAIS = [["Escolher a música do carro", 40, "i"], ["Escolher a sobremesa", 60, "i"], ["Ficar acordado 20 minutos a mais", 80, "i"], ["Trocar uma tarefa de casa com um adulto", 100, "i"], ["Escolher o almoço de domingo", 130, "i"], ["Uma hora só com o pai ou a mãe", 160, "i"], ["Piquenique na sala", 100, "d"], ["Cabana de lençol para dormir", 160, "d"], ["Cinema em casa com pipoca", 220, "d"], ["Uma tarde no parque", 320, "d"]];
 const VENDE = false;   // prêmio de verdade por moedas: escondido, a pedido da família. A lista continua gravada; com true, tudo volta
@@ -391,6 +391,10 @@ ${podeClasse(p) || j.cls ? "" : `<p class="nota">No nível ${S.nivCls} você esc
 
 function habCard(p) {
   const c = classe(p), h = S.jog[p].hab; if (!c) return "";
+  if (c.auto) {                                            // o bônus vem sozinho; aqui aparece como está
+    const j = S.jog[p], ja = j.colheu === hoje(), n = nSombras(p), us = Math.min(n, vagas(p)), l = Arte.BICHOS.filter(b => j.sombras[b.id]);
+    return `<div class="hab" style="--c:${j.clsCor || c.cor}"><button class="hi" data-a="dizhab:${p}" aria-label="Ouvir a habilidade">${ui(c.ic)}</button><div style="flex:1"><b>${c.h}</b><small>${ja ? "O bônus de hoje já é seu. Amanhã tem outro." : c.d}</small></div>${ja ? `<span class="hs">${ui("ok")}</span>` : ""}</div>${c.id === "necro" ? `<div class="cx smb"><b>${n ? `${n} ${n > 1 ? "sombras guardadas" : "sombra guardada"}` : "Nenhuma sombra ainda"}</b><small>${n ? us ? `No nível ${nivel(j.xp)}, ${us > 1 ? `${us} lutam` : "1 luta"} com você em cada batalha.` : "Elas começam a lutar no nível 3." : "Vença uma batalha para guardar a primeira."}${vagas(p) && n >= vagas(p) ? ` No nível ${nivel(j.xp) + 1}, cabe mais uma.` : ""}</small>${l.length ? `<div class="sbs">${l.map(b => `<span>${Arte.bicho(b.id)}${j.sombras[b.id] > 1 ? `<em>${j.sombras[b.id]}</em>` : ""}</span>`).join("")}</div>` : ""}</div>` : ""}`;
+  }
   const lig = h.on === c.id, feito = h.dia === hoje();
   return `<div class="hab" style="--c:${S.jog[p].clsCor || c.cor}"><button class="hi" data-a="dizhab:${p}" aria-label="Ouvir a habilidade">${fig(c.ic).includes("fi") && Arte.FIGS.includes(c.ic) ? fig(c.ic) : ui(c.ic)}</button><div style="flex:1"><b>${c.h}</b><small>${lig ? "Ligada! " + c.d : feito ? "Usada hoje. Amanhã ela volta." : c.d}</small></div>${lig || feito ? `<span class="hs">${ui(lig ? "som" : "ok").replace(ui("som"), fig("estrela"))}</span>` : `<button class="btn p" style="width:auto" data-a="hab:${p}">Usar</button>`}</div>`;
 }
@@ -406,8 +410,8 @@ T.loja = () => {
   return topo(`<button class="sq" data-a="t:h${p}" aria-label="Voltar">${ui("volta")}</button><h2 style="flex:1;color:#fff">Loja</h2><div class="pill">${ui("moeda")}${j.moedas}</div>`) + palco + `<div class="chips">${CATS.map(([k, n, , ic]) => `<button data-a="cat:${k}" class="${cat[0] === k ? "on" : ""}">${fig(ic)}${n}</button>`).join("")}</div><div class="rola">${(real || !VENDE) && ped.length ? ped.map(x => `<div class="premio livre"><div class="n">${ui("ampulheta")}</div><div><h3>${esc(x.t)}</h3><span>Comprado! Mostre para um adulto.</span></div></div>`).join("") : ""}${cards}</div>` + nav();
 };
 // o que cada classe faz, mostrado em figuras, e o que ela faz na batalha
-const DEMO = { mago: ["bau", "+5", "moeda"], espadachim: ["ok", "+5", "moeda"], ninja: ["coracao", "+5", "cristal"], arqueiro: ["maos", "+5", "cristal"], inventor: ["bau", "+3", "moeda"], guardiao: ["escudo", "metade", "ampulheta"] };
-const NALUTA = { mago: "lança uma bola de fogo muito forte", espadachim: "acerta dois golpes de uma vez", ninja: "some, e a criatura não acha ninguém", arqueiro: "acerta sempre, com força", inventor: "conserta 2 corações da dupla", guardiao: "o escudo segura o próximo ataque inteiro" };
+const DEMO = { mago: ["bau", "+5", "moeda"], espadachim: ["ok", "+5", "moeda"], ninja: ["coracao", "+5", "cristal"], arqueiro: ["maos", "+5", "cristal"], inventor: ["bau", "+3", "moeda"], guardiao: ["escudo", "metade", "ampulheta"], necro: ["espada", "+5", "moeda"], vampiro: ["espada", "+5", "cristal"] };
+const NALUTA = { mago: "lança uma bola de fogo muito forte", espadachim: "acerta dois golpes de uma vez", ninja: "some, e a criatura não acha ninguém", arqueiro: "acerta sempre, com força", inventor: "conserta 2 corações da dupla", guardiao: "o escudo segura o próximo ataque inteiro", necro: "a sombra de cada criatura vencida passa a lutar com você: uma por batalha no nível 3, duas no nível 4, e assim por diante", vampiro: "cada ataque certeiro recupera um coração, até três, e a mordida recupera mais um" };
 const icone = n => Arte.FIGS.includes(n) ? fig(n) : ui(n);
 const demo = c => { const [x, n, y] = DEMO[c]; return `<div class="demo" aria-hidden="true"><span>${icone(x)}</span><span>${n}${icone(y)}</span></div>`; };
 T.avatar = () => {
@@ -416,7 +420,7 @@ T.avatar = () => {
   const ver = pr ? { ...h, cls: pr.id, clsCor: undefined, chapeu: true, on: { ...h.on, cabeca: undefined, mao: undefined, costas: undefined } } : h;
   const cor = at && !pr ? `<div class="tit"><h3>Cor da classe</h3></div><div class="cores">${Arte.CORES.map(c => `<button data-a="cor:${p}:${c.slice(1)}" style="background:${c}" class="${(j.clsCor || at.cor) === c ? "on" : ""}" aria-label="Cor ${c}"></button>`).join("")}</div><div class="lin" style="margin-top:12px">${B("chapeu:" + p, j.chapeu ? "Tirar o chapéu da classe" : "Pôr o chapéu da classe", "b p")}${Object.keys(j.on).length ? B("tira:" + p, "Tirar acessórios", "b p") : ""}</div><p class="nota">Um acessório da loja aparece no lugar da peça da classe.</p>` : "";
   const lista = `<div class="tit"><h3>${at ? "Trocar de classe" : "Escolha sua classe"}</h3></div>${!pode && !at ? `<p class="nota">Libera no nível ${S.nivCls}. Você está no nível ${nivel(j.xp)}.</p>` : at && falta ? `<p class="nota">Dá para trocar de novo em ${falta} ${falta > 1 ? "dias" : "dia"}. Pode experimentar enquanto isso.</p>` : ""}<div class="grade">${Arte.CLASSES.map(c => `<button class="esc ${(pr || at)?.id === c.id ? "on" : ""}" data-a="prova:${c.id}">${Arte.heroi(j.hero, h.rar, {}, "", { cls: c.id, ...cara(p) })}${c.nome}</button>`).join("")}</div>`;
-  const info = pr ? `<div class="hab" style="--c:${pr.cor}"><button class="hi" data-a="dizcls:${pr.id}" aria-label="Ouvir">${ui("som")}</button><div style="flex:1"><b>${pr.nome}: ${pr.h}</b><small>${pr.d} Uma vez por dia. Na batalha, ${NALUTA[pr.id]}.</small></div></div>${at?.id === pr.id ? "" : pode && !falta ? B(`vira:${p}:${pr.id}`, `Virar ${pr.nome}`, "v") : ""}` : "";
+  const info = pr ? `<div class="hab" style="--c:${pr.cor}"><button class="hi" data-a="dizcls:${pr.id}" aria-label="Ouvir">${ui("som")}</button><div style="flex:1"><b>${pr.nome}: ${pr.h}</b><small>${pr.d} ${pr.auto ? "" : "Uma vez por dia. "}Na batalha, ${NALUTA[pr.id]}.</small></div></div>${at?.id === pr.id ? "" : pode && !falta ? B(`vira:${p}:${pr.id}`, `Virar ${pr.nome}`, "v") : ""}` : "";
   return topo(`<button class="sq" data-a="t:h${p}" aria-label="Voltar">${ui("volta")}</button><h2 style="flex:1;color:#fff">Avatar</h2>`) + `<div class="palco inteiro" style="--r:${pr?.cor || j.clsCor || at?.cor || Arte.RAR[h.rar]}">${Arte.viva({ tipo: "heroi", ...ver, modo: V.dance || "parado" }, Arte.heroi(h.hero, h.rar, ver.on, "", { cls: ver.cls, ...cara(p) }))}${pr && av === "classe" ? demo(pr.id) : ""}</div><div class="chips">${abas.map(([k, n, ic]) => `<button data-a="av:${k}" class="${av === k ? "on" : ""}">${ic}${n}</button>`).join("")}</div><div class="rola">${av === "heroi" ? `<p class="nota">Troque quando quiser. É só visual: todos têm a mesma força, e nível, moedas e itens continuam com você.</p>${elenco(p, `troca:${p}:`)}<label class="cp" style="margin-top:16px" for="an-${p}">Seu apelido<input id="an-${p}" data-c="an:${p}" maxlength="12" value="${esc(j.nome)}" autocomplete="off"></label>` : av === "visual" ? visual(p) : info + cor + lista}</div>` + nav();
 };
 const noMapa = () => ({ mundo: S.mundo, vela: !S.mundo && S.paz > 0, tam: terra().tam, niv: terra().niv, amigos: daqui(Arte.BICHOS).filter(b => S.album.includes(b.id)).map(b => b.id) });
@@ -433,11 +437,26 @@ function ameaca() {                                        // a próxima criatur
 const raios = p => Math.min(3, S.feitas.filter(f => f.dia === hoje() && (f.q === p || f.q === "d")).length) + (S.pazUlt && S.pazUlt >= soma(iso(), -1) ? 1 : 0);
 const GOLPE = {   // o que cada classe faz na batalha, uma vez por batalha
   mago: ["Bola de fogo", "estrela", "#ff8a1c"], espadachim: ["Golpe duplo", "ok", "#ff4f5e"], ninja: ["Sumir na fumaça", "vento", "#5a5f9a"],
-  arqueiro: ["Flecha certeira", "maos", "#4fd873"], inventor: ["Conserto", "coracao", "#ff8fb0"], guardiao: ["Escudo gigante", "coracao", "#5b9bff"]
+  arqueiro: ["Flecha certeira", "maos", "#4fd873"], inventor: ["Conserto", "coracao", "#ff8fb0"], guardiao: ["Escudo gigante", "coracao", "#5b9bff"],
+  necro: ["Sombra", "sombra", "#7dff3a"], vampiro: ["Mordida", "morcego", "#ff3d5e"]
 };
+// Necromante: guarda a sombra de cada criatura vencida e leva para a batalha uma no nível 3, duas no 4, três no 5...
+const CURA = () => ` <i class="cur">${fig("coracao")}+1</i>`, FSOMBRA = 5, SUGA = 3;                               // força de uma sombra; corações que o Vampiro recupera atacando, por batalha
+const nSombras = p => Object.values(S.jog[p].sombras).reduce((a, n) => a + n, 0), vagas = p => Math.max(0, nivel(S.jog[p].xp) - 2);
+function levaSombras(p) {                                  // uma de cada criatura antes de repetir, as mais fortes primeiro
+  if (S.jog[p].cls !== "necro") return []; const o = S.jog[p].sombras, ids = Arte.BICHOS.filter(b => o[b.id]).sort((a, b) => b.hp - a.hp).map(b => b.id), l = [];
+  for (let v = 0; l.length < vagas(p) && ids.some(i => o[i] > v); v++) ids.forEach(i => { if (o[i] > v && l.length < vagas(p)) l.push(i); }); return l;
+}
+function colhe(i) {                                        // o que a vitória dá às classes: a sombra, e o bônus da primeira do dia
+  const r = {}; [0, 1].forEach(p => {
+    const j = J_(p), c = classe(p); if (c?.id === "necro") { j.sombras = { ...j.sombras, [i]: (j.sombras[i] || 0) + 1 }; r.som = [...(r.som || []), p]; }
+    if (c?.auto && j.colheu !== hoje()) { j.colheu = hoje(); if (c.id === "necro") { j.moedas += 5; r.moe = [...(r.moe || []), p]; } else { gemas(5); r.cri = [...(r.cri || []), p]; } }
+  }); return r;
+}
+const dizColhe = (i, x) => x ? [...(x.som || []).map(p => `A sombra de ${doBicho(i).nome} agora luta com ${esc(S.jog[p].nome)}.`), ...(x.moe || []).map(p => `Primeira vitória do dia: 5 moedas para ${esc(S.jog[p].nome)}.`), ...(x.cri || []).map(p => `Primeira vitória do dia com ${esc(S.jog[p].nome)}: 5 cristais para a dupla.`)].map(t => `<p><b>${t}</b></p>`).join("") : "";
 function lutar(i) {
   const b = doBicho(i), amigo = S.album.includes(i), hp = b.hp + (amigo ? 6 : 0);
-  V.l = { b: V.conv?.b, conduz: 1, seq: 0, fx: [], fn: 0, i, hp, max: hp, vidas: VIDAS, vez: Math.random() < .5 ? 0 : 1, fez: [0, 0], pode: [raios(0), raios(1)], cls: [0, 0], esc: 0, pula: 0, fase: "mira", t0: Date.now(), def: [0, 0], fim: [0, 0], msg: "" };
+  V.l = { b: V.conv?.b, conduz: 1, seq: 0, fx: [], fn: 0, i, hp, max: hp, vidas: VIDAS, vez: Math.random() < .5 ? 0 : 1, fez: [0, 0], pode: [raios(0), raios(1)], sb: [levaSombras(0), levaSombras(1)], sug: [0, 0], cls: [0, 0], esc: 0, pula: 0, fase: "mira", t0: Date.now(), def: [0, 0], fim: [0, 0], msg: "" };
   const l = V.l, sp = fase(S.paz) < 2 ? 0 : fase(S.paz) === 5 ? 6 : 4; if (sp) { l.fase = "anim"; l.msg = `<b>${b.nome} chegou!</b>`; }
   V.conv = null; janela(null); vai("luta"); V.l = l; V.t = "luta"; pinta(); som("festa"); manda(); if (!sp) { dizVez(); return; }
   depois(() => { l.hp -= sp; l.msg = `<b>${esc(nomeD())} soprou fogo!</b><span>-${sp}</span>`; cena3({ k: "sopro" }); som("bau"); pintaL(); depois(mira, 1900); }, 1300);   // a ajuda do dragão
@@ -459,10 +478,10 @@ function painelL() {
   if (l.fase === "def") return `<h3 class="ct2">${b.nome} vai atacar! Levante o seu escudo.</h3><button class="pad esc2 um ${l.def[dono()] || l.env ? "on" : ""}" data-a="ldef">${ui("escudo")}<span>${l.def[dono()] || l.env ? "Escudo levantado!" : "Defender"}</span></button>`;
   if (l.fase === "junto") return `<h3 class="ct2">${l.i === "apagao" ? "Acendam a estrela! Toquem juntos, cada um no seu." : "Golpe da dupla! Toquem juntos, cada um no seu."}</h3><button class="pad um ${l.env ? "on" : "pulsa"}" data-a="lfim">${cab(dono())}<span>${l.env ? `Esperando ${esc(S.jog[irmao()].nome)}...` : "Agora!"}</span></button>`;
   if (l.vez !== dono() || l.env) return `<div class="lvez">${cab(l.vez)}<h3>${l.env ? "Lá vai!" : `Vez de ${esc(j.nome)}`}</h3></div><p class="ct2">${l.env ? "" : "Torça! Você defende daqui a pouco."}</p>`;
-  const cl = GOLPE[j.cls], gc = !cl || l.cls[l.vez];
+  const cl = GOLPE[j.cls], sb = j.cls === "necro" ? l.sb?.[l.vez]?.length || 0 : -1, gc = !cl || l.cls[l.vez] || !sb;
   return `<div class="lvez">${cab(l.vez)}<h3>Vez de ${esc(j.nome)}</h3></div>
     <div class="mirab" aria-hidden="true"><i style="left:${(.5 - z2) * 100}%;width:${z2 * 200}%;background:#ffd21f"></i><i style="left:${(.5 - z1) * 100}%;width:${z1 * 200}%;background:#4fd873"></i><b id="mira"></b></div>
-    <div class="lbt"><button data-a="lgol:0" class="g">${ui("espada")}<span>Golpe</span></button><button data-a="lgol:1" ${l.pode[l.vez] ? "" : "disabled"}>${ui("raio")}<span>Poder</span><em>${l.pode[l.vez]}</em></button>${cl ? `<button data-a="lcls" ${gc ? "disabled" : ""}>${Arte.FIGS.includes(cl[1]) ? fig(cl[1]) : ui(cl[1])}<span>${cl[0]}</span></button>` : `<button disabled>${ui("avatar")}<span>Classe no nível ${S.nivCls}</span></button>`}</div>`;
+    <div class="lbt"><button data-a="lgol:0" class="g">${ui("espada")}<span>Golpe</span></button><button data-a="lgol:1" ${l.pode[l.vez] ? "" : "disabled"}>${ui("raio")}<span>Poder</span><em>${l.pode[l.vez]}</em></button>${cl ? `<button data-a="lcls" ${gc ? "disabled" : ""}>${Arte.FIGS.includes(cl[1]) ? fig(cl[1]) : ui(cl[1])}<span>${cl[0]}</span>${sb >= 0 ? `<em>${sb}</em>` : ""}</button>` : `<button disabled>${ui("avatar")}<span>Classe no nível ${S.nivCls}</span></button>`}</div>`;
 }
 T.luta = () => {
   const l = V.l, b = doBicho(l.i);
@@ -471,8 +490,8 @@ T.luta = () => {
 const coracoes = () => fig("coracao") + V.l.vidas;
 function pintaL() { manda(); const e = $("#lp"); if (!e || !V.l) return; e.innerHTML = painelL(); $("#lhp").style.width = V.l.hp / V.l.max * 100 + "%"; $("#lvi").innerHTML = coracoes(); andaMira(); vivifica(); }
 let tl = 0; const depois = (f, ms) => { clearTimeout(tl); const l = V.l; tl = setTimeout(() => { if (V.l === l && V.t === "luta") f(); }, ms); };
-function acerta(n, q, cor, forte, msg) {
-  const l = V.l; l.hp = Math.max(0, l.hp - n); l.fase = "anim"; l.msg = `<b>${msg}</b>${n ? `<span>-${n}</span>` : ""}`; if (n) cena3({ k: "golpe", q, cor, forte }); som(forte ? "bau" : "moeda"); pintaL();
+function acerta(n, q, cor, forte, msg, ev) {
+  const l = V.l; l.hp = Math.max(0, l.hp - n); l.fase = "anim"; l.msg = `<b>${msg}</b>${n ? `<span>-${n}</span>` : ""}`; if (n) cena3({ k: "golpe", q, cor, forte, ...ev }); som(forte ? "bau" : "moeda"); pintaL();
 }
 function segue() {                                         // passa a vez, a criatura responde depois dos dois
   const l = V.l; l.env = 0; if (!l.hp) { l.hp = 0; l.fase = "junto"; l.fim = [0, 0]; pintaL(); fala(l.i === "apagao" ? "Acendam a estrela! Os dois juntos!" : "Golpe da dupla! Os dois juntos!"); return; }
@@ -491,25 +510,29 @@ function resolve() {
   depois(l.vidas ? novaVez : perdeu, 1600);
 }
 function perdeu() { const i = V.l.i; op("luta", i, false); manda({ fase: "fim", v: 0 }); fimL(i, 0); }
-function fimL(i, v, novo) {
+function fimL(i, v, novo, ex) {
   if (!v) { V.l = null; vai("ilha"); janela({ k0: "perdeu", id: i }); som("sono"); return; }
   V.l.fase = "anim"; V.l.msg = "<b>Vocês conseguiram!</b>"; const c = V.l.conduz; V.l.conduz = 0; cena3({ k: "golpe", q: 2, cor: "#ffffff", forte: 1 }); setTimeout(() => cena3({ k: "cai" }), 700); pintaL(); som("festa"); confete(40); if (c) V.l.conduz = 0;
-  const b = doBicho(i); if (b.w === 2 && novo) { depois(() => { V.l = null; if (b.a === 2) { estrelaCasa(); return; } vai("ilha"); janela({ k0: "prova", id: i }); fala(`Prova ${b.a + 1} vencida! ${b.a ? "Falta só mais uma." : "Faltam duas."}`); confete(30); }, 2600); return; }
-  depois(() => { V.l = null; vai("ilha"); janela({ k0: "venceu", id: i, novo }); fala(novo ? `Vocês venceram! ${doBicho(i).nome} agora é amigo da ilha.` : "Vocês venceram!"); confete(30); }, 2600);
+  const b = doBicho(i); if (b.w === 2 && novo) { depois(() => { V.l = null; if (b.a === 2) { estrelaCasa(); return; } vai("ilha"); janela({ k0: "prova", id: i, ex }); fala(`Prova ${b.a + 1} vencida! ${b.a ? "Falta só mais uma." : "Faltam duas."}`); confete(30); }, 2600); return; }
+  depois(() => { V.l = null; vai("ilha"); janela({ k0: "venceu", id: i, novo, ex }); fala(novo ? `Vocês venceram! ${doBicho(i).nome} agora é amigo da ilha.` : "Vocês venceram!"); confete(30); }, 2600);
 }
-function venceu() { const i = V.l.i, r = op("luta", i, true), novo = !!r?.novo; V.l.hp = 0; manda({ fase: "fim", v: 1, novo }); fimL(i, 1, novo); }
+function venceu() { const i = V.l.i, r = op("luta", i, true), novo = !!r?.novo, ex = r?.ex; V.l.hp = 0; manda({ fase: "fim", v: 1, novo, ex }); fimL(i, 1, novo, ex); }
 function acabaL(t) { V.l = null; clearTimeout(tl); if (V.t === "luta") vai("ilha"); aviso(t); }
 // toques de cada um, julgados por quem conduz
 const TOQUE = {
   gol(p, f, k) {
     const l = V.l; if (l.fase !== "mira" || l.vez !== p || f && !l.pode[p]) return; if (f) l.pode[p]--; l.fez[p] = 1;
-    acerta((f ? PEDE - 2 : 1) + k, p, f ? "#7ae0ff" : "#ffe23a", f || k === 2, ["Raspou!", "Boa!", "Em cheio!"][k]); depois(segue, 1500);
+    const cura = S.jog[p].cls === "vampiro" && k && l.vidas < VIDAS && (l.sug ||= [0, 0])[p] < SUGA; if (cura) { l.sug[p]++; l.vidas++; }
+    acerta((f ? PEDE - 2 : 1) + k, p, f ? "#7ae0ff" : "#ffe23a", f || k === 2, ["Raspou!", "Boa!", "Em cheio!"][k] + (cura ? CURA() : ""), cura && { cura: 1 }); depois(segue, cura ? 1700 : 1500);
   },
   cls(p) {
-    const l = V.l, c = S.jog[p].cls; if (l.fase !== "mira" || l.vez !== p || l.cls[p] || !GOLPE[c]) return; const [n, , cor] = GOLPE[c]; l.cls[p] = 1; l.fez[p] = 1;
+    const l = V.l, c = S.jog[p].cls; if (l.fase !== "mira" || l.vez !== p || l.cls[p] || !GOLPE[c]) return; const [n, , cor] = GOLPE[c];
+    if (c === "necro") { const s = l.sb?.[p]?.[0]; if (!s) return; l.sb[p] = l.sb[p].slice(1); l.fez[p] = 1; acerta(FSOMBRA, p, cor, 1, `A sombra de ${doBicho(s).nome} atacou!`, { k: "sombra", id: s }); depois(segue, 2300); return; }
+    l.cls[p] = 1; l.fez[p] = 1;
     if (c === "inventor") { l.vidas = Math.min(VIDAS, l.vidas + 2); acerta(1, p, cor, 0, `${n}: corações de volta!`); }
     else if (c === "guardiao") { l.esc = 1; acerta(2, p, cor, 0, `${n} ligado!`); }
     else if (c === "ninja") { l.pula = 1; acerta(3, p, cor, 0, `${n}!`); }
+    else if (c === "vampiro") { const q = l.vidas < VIDAS; if (q) l.vidas++; acerta(4, p, cor, 1, `${n}!${q ? CURA() : ""}`, q && { cura: 1 }); }
     else acerta({ mago: 7, espadachim: 6, arqueiro: 6 }[c], p, cor, 1, `${n}!`);
     depois(segue, 1700);
   },
@@ -530,7 +553,7 @@ function recado(k, d) {                                    // o que chegou do ou
   const l0 = V.l; if (l0 && d.seq <= l0.seq) return;
   if (!l0) { V.l = { ...d, t0: Date.now(), fn: 0 }; const l = V.l; janela(null); V.t = "luta"; pinta(); V.l = l; som("festa"); }
   const l = V.l, minha = d.fase === "mira" && d.vez === dono() && (l0?.fase !== "mira" || l0?.vez !== d.vez || !l0), fn = l.fn;
-  if (d.fase === "fim") { V.aceitei = 0; Object.assign(l, { hp: d.hp, vidas: d.vidas }); fimL(d.i, d.v, d.novo); return; }
+  if (d.fase === "fim") { V.aceitei = 0; Object.assign(l, { hp: d.hp, vidas: d.vidas }); fimL(d.i, d.v, d.novo, d.ex); return; }
   Object.assign(l, d, { conduz: 0, env: d.fase === l0?.fase && d.vez === l0?.vez ? (d.fase === "junto" && !d.fim[dono()] ? 0 : l.env) : 0 }); l.fn = fn; if (minha) l.t0 = Date.now();
   d.fx.filter(x => x.n > fn).forEach(x => { l.fn = x.n; if (tem3d() && Palco.vivo()) Palco.luta(x.e); som(x.e.k === "ataca" ? "bau" : x.e.forte ? "bau" : "moeda"); });
   pintaL(); if (minha) dizVez(); else if (d.fase !== l0?.fase && d.fase === "def") fala("Defenda!"); else if (d.fase !== l0?.fase && d.fase === "junto") fala(l.i === "apagao" ? "Acendam a estrela! Toquem juntos!" : "Golpe da dupla! Toquem juntos!");
@@ -603,7 +626,7 @@ const J = {
       ${preD(5) ? `<p>${fim ? "Prêmio" : "Prêmio de verdade no fim"}: <b>${esc(preD(5))}</b></p>` : ""}${!ab && !adulto() ? `<p>${falta(FASE[5] - S.paz)}.</p>` : ""}
       ${ab && !fim ? dorme0() ? `<p><b>${esc(nomeD())} está descansando. Façam as pazes para ele acordar.</b></p>` : prontos() ? duo("luta:" + b.id) : "" : ""}<button class="btn b p" data-a="dizcam">${ui("som")}Ouvir</button>${B("fecha", ab && !fim && menino() ? "Agora não" : "Fechar", "b p")}`;
   },
-  prova(o) { const b = doBicho(o.id); return `${Arte.viva({ tipo: "bicho", id: b.id }, Arte.bicho(b.id), "gr n1")}<h2>Prova ${b.a + 1} vencida!</h2><p>${b.nome} abriu o caminho para ${esc(eles())}. ${b.a ? "Falta só a última." : "Faltam duas."} Dá para continuar agora ou outro dia.</p><div class="tri gde">${[0, 1, 2].map(k => `<u class="${k <= b.a ? "on" : ""}"></u>`).join("")}</div>${B("j:final", "Ver a próxima prova", "pulsa")}${B("fecha", "Voltar para a ilha", "b p")}`; },
+  prova(o) { const b = doBicho(o.id); return `${Arte.viva({ tipo: "bicho", id: b.id }, Arte.bicho(b.id), "gr n1")}<h2>Prova ${b.a + 1} vencida!</h2><p>${b.nome} abriu o caminho para ${esc(eles())}. ${b.a ? "Falta só a última." : "Faltam duas."} Dá para continuar agora ou outro dia.</p>${dizColhe(b.id, o.ex)}<div class="tri gde">${[0, 1, 2].map(k => `<u class="${k <= b.a ? "on" : ""}"></u>`).join("")}</div>${B("j:final", "Ver a próxima prova", "pulsa")}${B("fecha", "Voltar para a ilha", "b p")}`; },
   estrela: () => `<img class="ft gr" src="img/estrela.webp" alt=""><h2>${esc(eles())} acenderam a Estrela da Dupla!</h2><p>Ela fica no céu da ilha para sempre. Só acendeu porque vocês dois chegaram até aqui juntos.</p>${preD(5) ? `<p>Prêmio liberado: <b>${esc(preD(5))}</b>. Mostrem para um adulto.</p>` : ""}${B("fecha", "Ver a estrela", "pulsa")}`,
   recomeca: () => `<h2>Recomeçar com os meninos?</h2><p>Heróis, apelidos, PINs deles, moedas, cristais, dragão e ilha voltam ao começo, e cada um faz as próprias escolhas.</p><p><b>Ficam:</b> missões, prêmios, carta, horários e o PIN dos adultos.</p>${B("recomeca2", "Recomeçar com eles", "r")}${B("fecha", "Cancelar", "b p")}`,
   nomed: () => `${Arte.viva({ tipo: "dragao", fase: fase(S.paz) }, Arte.dragao(fase(S.paz)), "gr")}<h2>Que nome vai ter o dragão?</h2><label class="cp" for="nd">Combinem juntos<input id="nd" data-c="nd" maxlength="14" value="${esc(V.nd || "")}" autocomplete="off"></label>${duo("nomed")}${B("fecha", "Agora não", "b p")}`,
@@ -623,7 +646,7 @@ const J = {
   esperal: () => `<h2>Preparando a batalha...</h2>`,
   prop(o) { const x = S.props.find(q => q.id === o.id); if (!x) return `<h2>Esse pedido já foi resolvido</h2>${B("fecha", "Fechar")}`; const o2 = Arte.BASE.find(b => b.id === x.i); return `${x.f === "cord" ? Arte.viva({ tipo: "dragao", fase: Math.max(1, fase(S.paz)), roupa: [...roupaD().filter(r => !r.startsWith("cr_")), ...(x.i === "orig" ? [] : ["cr_" + x.i])], modo: "pulo" }, Arte.dragao(Math.max(1, fase(S.paz))), "gr") : o2 ? Arte.viva({ tipo: "peca", id: o2.id }, Arte.peca(o2.id), "gr") : cab(x.de)}<h2>Pedido de ${esc(S.jog[x.de].nome)}</h2><p>${esc(S.jog[x.de].nome)} ${PEDE_[x.f](x.i)}</p>${B("sim:" + x.id, x.f === "dupla" ? "Foi sim!" : "Topo!", "v")}${B("naop:" + x.id, x.f === "dupla" ? "Ainda não" : "Agora não", "b p")}`; },
   luta(o) { const b = doBicho(o.id), am = S.album.includes(o.id); return `${Arte.viva({ tipo: "bicho", id: b.id }, Arte.bicho(b.id), "gr")}<h2>${am ? `${b.nome} quer treinar!` : `${b.nome} ${b.d}!`}</h2><p>Só dá para vencer com os dois, cada um no seu celular. Missões feitas hoje dão raios de poder. Se perderem, nada se perde.</p>${duo("luta:" + b.id)}${B("fecha", "Agora não", "b p")}`; },
-  venceu(o) { const b = doBicho(o.id); return `${Arte.viva({ tipo: "bicho", id: b.id }, Arte.bicho(b.id), "gr")}<h2>${o.novo ? `${b.nome} virou amigo!` : "Que treino!"}</h2><p>${o.novo ? `${esc(eles())} defenderam a ilha. Agora ele mora com vocês.` : `Já são ${S.vit} vitórias da dupla.`}</p>${B("fecha", "Continuar")}`; },
+  venceu(o) { const b = doBicho(o.id); return `${Arte.viva({ tipo: "bicho", id: b.id }, Arte.bicho(b.id), "gr")}<h2>${o.novo ? `${b.nome} virou amigo!` : "Que treino!"}</h2><p>${o.novo ? `${esc(eles())} defenderam a ilha. Agora ele mora com vocês.` : `Já são ${S.vit} vitórias da dupla.`}</p>${dizColhe(b.id, o.ex)}${B("fecha", "Continuar")}`; },
   perdeu(o) { const b = doBicho(o.id); return `${Arte.viva({ tipo: "bicho", id: b.id }, Arte.bicho(b.id), "gr")}<h2>${b.w === 2 ? `${b.nome} venceu desta vez` : `${b.nome} escapou por pouco`}</h2><p>Nada se perdeu. Cada missão feita vira um raio de poder para a próxima.</p>${B("fecha", "Continuar")}`; },
   expande() { const k = terra().tam + 1, [n, p] = areas()[k], l = daqui(Arte.BASE).filter(b => b.a === k); return `<div class="lin" style="justify-content:center">${l.map(b => Arte.peca(b.id)).join("").replace(/class="ft /g, 'style="height:120px;width:48%" class="ft ')}</div><h2>${n}</h2><p>A ilha cresce e abre ${l.map(b => b.nome.toLowerCase()).join(" e ")}.</p><p>Custa ${p} cristais. <b>${conf()}</b></p>${duo("expande")}${B("fecha", "Agora não", "b p")}`; },
   melhora(o) { const b = Arte.BASE.find(x => x.id === o.id), n = (terra().niv[b.id] || 1) + 1; return `${Arte.viva({ tipo: "peca", id: b.id, n }, Arte.peca(b.id), "gr")}<h2>${b.nome}: nível ${n}</h2><p>Custa ${custoMelhora(b)} cristais. <b>${conf()}</b></p>${duo("melhora:" + b.id)}${B("fecha", "Agora não", "b p")}`; },
@@ -642,7 +665,7 @@ const J = {
     const f = {
       feito: () => `${ui("ok", "gr")}<h2>${esc(S.jog[irmao()]?.nome || "")} topou!</h2><p><b>${FEZ[o.f] || "Combinado"}</b></p>`,
       naoquis: () => `<h2>${esc(S.jog[1 - o.p].nome)} disse agora não</h2><p>Nada foi gasto. Vocês podem conversar e pedir de novo.</p>`,
-      classe: () => `${ui("avatar", "gr")}<h2>${esc(S.jog[o.p].nome)}, escolha sua classe!</h2><p>Mago, espadachim, ninja, arqueiro, inventor ou guardião. Cada uma muda o visual e dá uma habilidade.</p>${B("avatar:" + o.p, "Ver as classes", "pulsa")}`,
+      classe: () => `${ui("avatar", "gr")}<h2>${esc(S.jog[o.p].nome)}, escolha sua classe!</h2><p>Mago, espadachim, ninja, arqueiro, inventor, guardião, necromante ou vampiro. Cada uma muda o visual e dá uma habilidade.</p>${B("avatar:" + o.p, "Ver as classes", "pulsa")}`,
       bau: () => `${ui("bau", "gr")}<h2>${esc(o.b.t)}</h2><div class="lin" style="justify-content:center;font-size:24px">${o.b.c ? ui("moeda") + `<b>+${o.b.c}</b>` : ""}${ui("cristal")}<b>+${o.b.g}</b></div>${(o.b.n || []).map(x => `<p><b>${esc(x)}</b></p>`).join("")}`,
       carta: () => `${ui("carta", "gr")}<h2>Uma carta para ${esc(eles())}</h2><p class="gd">${esc(poe(S.pai.marcos[o.m])).replace(/\n/g, "<br>")}</p><b>${esc(S.pai.de)}</b><p>Tem um baú de presente na ilha.</p>`,
       paz: () => `${Arte.viva({ tipo: "dragao", fase: fase(S.paz), roupa: roupaD(), modo: "pulo" }, Arte.dragao(fase(S.paz)), "gr")}<h2>${quando(o.dia)} foi um dia de paz!</h2><p>${esc(eles())} tiveram ${hm(o.m)} de paz. ${o.g} cristais para a dupla e 10 moedas para cada um.</p>${(o.mais || []).map(x => `<p><b>${esc(x)}</b></p>`).join("")}`,
@@ -808,7 +831,7 @@ const OPS = {
   bau(i) { const b = S.baus.find(x => x.id === i); if (!b) return false; abre(b); return b; },
   vira(p, i) { if (!podeClasse(p) || faltaTroca(p)) return false; const j = J_(p); j.cls = i; j.clsEm = agora(); j.clsCor = ""; j.chapeu = true; j.hab.on = ""; ["cabeca", "mao", "costas"].forEach(k => delete j.on[k]); },
   cor(p, c) { J_(p).clsCor = "#" + c; }, chapeu(p, v) { J_(p).chapeu = v; }, tira(p) { const o = J_(p).on; J_(p).on = o.festa ? { festa: o.festa } : {}; },
-  hab(p) { const j = J_(p), c = classe(p); if (!c || j.hab.dia === hoje() || j.hab.on) return false; j.hab = { dia: hoje(), on: c.id }; },
+  hab(p) { const j = J_(p), c = classe(p); if (!c || c.auto || j.hab.dia === hoje() || j.hab.on) return false; j.hab = { dia: hoje(), on: c.id }; },
   poupa(p, n) { const j = J_(p); if (!(n > 0) || j.moedas < n) return false; j.moedas -= n; S.cofre += n; S.cofreDe[p] += n; },
   devolve(p, n) { if (!(n > 0) || !(n <= noCofre(p))) return false; S.cofre -= n; S.cofreDe[p] -= n; J_(p).moedas += n; anota("dev", { n, q: p }); },
   real(p, i) { const j = J_(p), x = S.reais.find(q => q.id === i); if (!x || j.moedas < x.p) return false; j.moedas -= x.p; S.pedidos.push({ id: id(), q: p, t: x.t, p: x.p, st: "espera", dia: hoje() }); },
@@ -825,9 +848,9 @@ const OPS = {
   cancelap(i) { const n = S.props.length; S.props = S.props.filter(q => q.id !== i || q.de !== C.d); return S.props.length !== n && undefined; },
   luta(i, v) {
     const b = doBicho(i); if (b?.w === 2) {                // aventura final: cada prova vale uma vez, e não gasta as batalhas do dia
-      if (!v || fase(S.paz) < 5 || S.fin !== b.a) return {}; S.fin++; S.baus.push({ id: id(), q: "d", g: [40, 60, 100][b.a], c: 0, t: b.a === 2 ? "Presente da Estrela da Dupla" : `Presente da prova ${b.a + 1}` }); return { novo: true };
+      if (!v || fase(S.paz) < 5 || S.fin !== b.a) return {}; S.fin++; S.baus.push({ id: id(), q: "d", g: [40, 60, 100][b.a], c: 0, t: b.a === 2 ? "Presente da Estrela da Dupla" : `Presente da prova ${b.a + 1}` }); return { novo: true, ex: colhe(i) };
     }
-    S.luta = { dia: iso(), n: lutasHoje() + 1 }; if (!v) return {}; S.vit++; const novo = !S.album.includes(i); if (novo) S.album.push(i); return { novo }; }
+    S.luta = { dia: iso(), n: lutasHoje() + 1 }; if (!v) return {}; S.vit++; const novo = !S.album.includes(i); if (novo) S.album.push(i); return { novo, ex: colhe(i) }; }
 };
 // o que cada pedido diz para o outro
 const PEDE_ = { dupla: i => `diz que vocês fizeram juntos: <b>${esc(S.missoes.find(x => x.id === i)?.t || "a missão")}</b>. Foi isso mesmo?`, pazes: () => "quer fazer as pazes com você.", duo: i => `quer comprar com o cofre: <b>${Arte.DUO.find(x => x.id === i)?.nome}</b>.`, real: i => `quer comprar com o cofre: <b>${esc(S.reais.find(x => x.id === i)?.t || "o prêmio")}</b>.`, voo: () => S.mundo ? "quer voar de volta para a ilha." : "quer voar para o Reino dos Cristais.", expande: () => `quer aumentar: <b>${areas()[terra().tam + 1]?.[0] || "a ilha"}</b>.`, melhora: i => `quer melhorar: <b>${Arte.BASE.find(x => x.id === i)?.nome}</b>.`, obra: i => `quer construir: <b>${Arte.BASE.find(x => x.id === i)?.nome}</b>.`, nomed: i => `quer chamar o dragão de <b>${esc(i)}</b>.`, cord: i => `quer pintar ${esc(oD())} de <b>${Arte.DCORES.find(x => x[0] === i)?.[1]}</b>.` };
@@ -1060,7 +1083,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) desca
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); V.inst = e; if (V.t === "capa") pinta(); });
 let antesS = "";
 Casa.liga({
-  zero: () => norma({}), poe: s => { S = s.premioD && s.fin !== undefined && s.cofreDe ? s : norma(s); }, estado: () => S, aplica, recado, recusou: () => setTimeout(naoDeu, 50),
+  zero: () => norma({}), poe: s => { S = s.premioD && s.fin !== undefined && s.cofreDe && s.jog[0].sombras ? s : norma(s); }, estado: () => S, aplica, recado, recusou: () => setTimeout(naoDeu, 50),
   mudou(teve) {                                            // chegou coisa de outro celular: redesenha só se mudou e sem atrapalhar quem digita
     const a = JSON.stringify(S) + Casa.M.online + Casa.M.erro, igual = a === antesS; antesS = a; if (igual && V.t !== "capa") { proxima(); return; }
     if (["luta", "voo", "abre", "pronto", "dono", "seg", "cria"].includes(V.t) || document.activeElement?.matches("input,textarea,select")) return;

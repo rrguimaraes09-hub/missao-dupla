@@ -1,0 +1,36 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "familias": {
+      "CODIGO_DA_FAMILIA": {
+        ".read": true,
+        "ops": {
+          "$n": {
+            ".write": "!data.exists() && newData.exists()",
+            ".validate": "$n.matches(/^a[0-9]{7}$/) && newData.hasChildren(['j', 's'])",
+            "j": { ".validate": "newData.isString() && newData.val().length < 300000" },
+            "s": { ".validate": "newData.val() === now" },
+            "$outro": { ".validate": false }
+          }
+        },
+        "foto": {
+          ".write": "newData.exists() && (!data.exists() || newData.child('ate').val() > data.child('ate').val())",
+          ".validate": "newData.hasChildren(['ate', 'j'])",
+          "ate": { ".validate": "newData.isNumber()" },
+          "j": { ".validate": "newData.isString() && newData.val().length < 900000" },
+          "$outro": { ".validate": false }
+        },
+        "ao": {
+          "$k": {
+            ".write": "$k.matches(/^[a-z][0-9]?$/)",
+            ".validate": "newData.isNumber() || newData.hasChildren(['j', 's'])",
+            "j": { ".validate": "newData.isString() && newData.val().length < 20000" },
+            "s": { ".validate": "newData.val() === now" },
+            "$outro": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

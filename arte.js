@@ -1,8 +1,8 @@
 // Dados e figuras do jogo. Os personagens são feitos nos arquivos 3D; aqui ficam os retratos prontos e os ícones.
 var Arte = (() => {
   const HEROIS = [
-    { id: "nilo", nome: "Nilo", tipo: "skatista da cidade", h: 1 }, { id: "maya", nome: "Maya", tipo: "exploradora de braço mecânico", h: 1 }, { id: "brasa", nome: "Brasa", tipo: "gigante de lava" }, { id: "zas", nome: "Zás", tipo: "ninjinha veloz" },
-    { id: "vulto", nome: "Vulto", tipo: "sombra encapuzada" }, { id: "iris", nome: "Íris", tipo: "piloto punk", h: 1 }, { id: "ferro", nome: "Tranco", tipo: "robô de combate" },
+    { id: "nilo", nome: "Nilo", tipo: "skatista da cidade", h: 1 }, { id: "maya", nome: "Maya", tipo: "exploradora de braço mecânico", h: 1 }, { id: "brasa", nome: "Brasa", tipo: "gigante de lava" }, { id: "zas", nome: "Zás", tipo: "ninjinha veloz" }, { id: "jabu", nome: "Jabu", tipo: "jabuti jardineiro" },
+    { id: "vulto", nome: "Vulto", tipo: "sombra encapuzada" }, { id: "uivo", nome: "Uivo", tipo: "fantasma bravo" }, { id: "iris", nome: "Íris", tipo: "piloto punk", h: 1 }, { id: "ferro", nome: "Tranco", tipo: "robô de combate" },
     { id: "aco", nome: "Breu", tipo: "cavaleiro negro" }, { id: "xen", nome: "Xilo", tipo: "alien de quatro braços" }, { id: "luma", nome: "Luma", tipo: "heroína do trovão", h: 1 },
     { id: "kapi", nome: "Kapi", tipo: "capivara cavaleira" }, { id: "orbi", nome: "Orbi", tipo: "astronauta geleia" }, { id: "faisca", nome: "Faísca", tipo: "raposa elétrica" },
     { id: "rocha", nome: "Rocha", tipo: "golem da montanha", velho: 1 }, { id: "zuca", nome: "Zuca", tipo: "tucano veloz", velho: 1 }   // só aparecem para quem já escolheu

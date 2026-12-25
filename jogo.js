@@ -146,28 +146,31 @@ function xp(p, n) {
 }
 // ---------- a paz do dia: conta sozinha, pelas horas guardadas, com o jogo aberto ou não ----------
 // uma briga desconta um tempo a partir da hora dela; com as pazes feitas, metade volta; brigas juntas não descontam duas vezes
+// deste dia em diante a contagem vai até as 23h e a meta é de 11 horas; os dias de antes ficam como eram, e o que o adulto escolher depois em Ajustes manda
+const REGRA = { dia: "2026-12-25", ate: 23, meta: 11 };
+const rot = (d = iso()) => { const r = S.rot; return d < REGRA.dia ? r : { ...r, ate: r.escA ? r.ate : Math.max(r.ate, REGRA.ate), meta: r.esc ? r.meta : Math.max(r.meta, REGRA.meta) }; };
 const tira = b => S.rot.briga * (b.esc ? .5 : 1) * (b.pazes ? .5 : 1);
 function trechos(dia) {
-  const a0 = S.rot.de * 60, z = S.rot.ate * 60, r = [];     // briga perto do fim do dia desconta o tempo inteiro, para trás
+  const a0 = rot(dia).de * 60, z = rot(dia).ate * 60, r = [];     // briga perto do fim do dia desconta o tempo inteiro, para trás
   const l = S.brigas.filter(b => b.dia === dia && !b.dup).map(b => { const a = Math.max(a0, Math.min(b.min, z - tira(b))); return [a, Math.min(z, a + tira(b))]; }).sort((x, y) => x[0] - y[0]);
   for (const [a, b] of l) { const u = r[r.length - 1]; if (u && a <= u[1]) u[1] = Math.max(u[1], b); else r.push([a, b]); }
   return r;
 }
-function pazDe(dia, ateMin = S.rot.ate * 60) {             // minutos de paz do dia, até a hora pedida
-  const de = S.rot.de * 60, fim = Math.max(de, Math.min(S.rot.ate * 60, ateMin));
+function pazDe(dia, ateMin = rot(dia).ate * 60) {             // minutos de paz do dia, até a hora pedida
+  const de = rot(dia).de * 60, fim = Math.max(de, Math.min(rot(dia).ate * 60, ateMin));
   return Math.max(0, fim - de - trechos(dia).reduce((s, [a, b]) => s + Math.max(0, Math.min(b, fim) - Math.min(a, fim)), 0));
 }
-const metaMin = () => Math.min(S.rot.meta, S.rot.ate - S.rot.de) * 60;
+const metaMin = d => { const r = rot(d); return Math.min(r.meta, r.ate - r.de) * 60; };
 const hm = m => { m = Math.floor(m); const h = Math.floor(m / 60), r = m % 60; return !h ? `${r} min` : r ? `${h}h${String(r).padStart(2, "0")}` : `${h} hora${h > 1 ? "s" : ""}`; };
 const quando = dia => dia === iso() ? "Hoje" : dia === soma(iso(), -1) ? "Ontem" : "No dia " + dia.slice(8) + "/" + dia.slice(5, 7);
 const VOLTA = 2;                                          // dias passados que ainda contam quando ninguém abre o jogo
-const fechaveis = () => { const h = iso(), ult = agoraMin() >= S.rot.ate * 60 ? h : soma(h, -1); return S.pronto && S.ultDia && (S.ultDia < ult || S.ultDia > soma(h, 1)); };
+const fechaveis = () => { const h = iso(), ult = agoraMin() >= rot().ate * 60 ? h : soma(h, -1); return S.pronto && S.ultDia && (S.ultDia < ult || S.ultDia > soma(h, 1)); };
 function fechaDias() {                                    // fecha cada dia uma vez só; o que já foi fechado nunca conta de novo
-  if (!S.pronto) return false; const h = iso(), ult = agoraMin() >= S.rot.ate * 60 ? h : soma(h, -1);
+  if (!S.pronto) return false; const h = iso(), ult = agoraMin() >= rot().ate * 60 ? h : soma(h, -1);
   if (S.ultDia > soma(h, 1)) S.ultDia = h;                // relógio que tinha sido adiantado
   if (S.ultDia >= ult) return false;
   let d = soma(S.ultDia, 1); if (d < soma(ult, 1 - VOLTA)) d = soma(ult, 1 - VOLTA);
-  for (; d <= ult; d = soma(d, 1)) { const m = pazDe(d); if (m >= metaMin()) diaBom(d, m); }
+  for (; d <= ult; d = soma(d, 1)) { const m = pazDe(d); if (m >= metaMin(d)) diaBom(d, m); }
   S.ultDia = ult; S.brigas = S.brigas.filter(b => b.dia > ult || b.dia === h); S.props = [];
 }
 const ESTRELA = 7, doPaz = () => fase(S.paz) >= 4 ? 25 : 15;     // com o Guardião, o dia de paz vale mais; depois do Lendário, uma estrela a cada 7 dias
@@ -190,7 +193,7 @@ const dorme0 = () => S.sono > agora();
 const semPazes = () => S.brigas.filter(b => b.dia === iso() && !b.pazes && !b.dup);
 const fechado = () => S.ultDia >= iso();
 function barraDia() {                                    // uma casinha por hora: verde é paz que já passou
-  const { de, ate } = S.rot, n = agoraMin(), t = trechos(iso()), dia = iso();
+  const { de, ate } = rot(), n = agoraMin(), t = trechos(iso()), dia = iso();
   return `<div class="dia" role="img" aria-label="${hm(pazDe(dia, n))} de paz hoje">${Array.from({ length: ate - de }, (_, i) => { const a = (de + i) * 60, f = Math.max(0, Math.min(60, n - a)) / 60, q = t.reduce((s, [x, y]) => s + Math.max(0, Math.min(y, a + 60, n) - Math.max(x, a)), 0) / 60; return `<i><b style="width:${Math.max(0, f - q) * 100}%"></b></i>`; }).join("")}</div><div class="dh"><span>${de}h</span><span>${ate}h</span></div>`;
 }
 function faz(m) {
@@ -262,7 +265,7 @@ const falaCam = () => { const f = fase(S.paz), n = proxF(); return f === 5 ? S.f
 const chefe = () => Arte.BICHOS.find(b => b.w === 2 && b.a === Math.min(2, S.fin));
 const hojeBox = e => `<div class="lin"><h3 style="flex:1">${e.t}</h3><button class="resb" data-a="j:respirar" aria-label="Respirar com ${esc(nomeD())}">${ui("vento")}</button></div>${barraDia()}<p class="peq">${e.s}</p>`;
 const estadoDia = () => {                                  // o que dizer do dia, sem culpa quando ele não vai bater a meta
-  const { de, ate } = S.rot, n = agoraMin(), tem = pazDe(iso(), n), da = pazDe(iso()), m = metaMin();
+  const { de, ate } = rot(), n = agoraMin(), tem = pazDe(iso(), n), da = pazDe(iso()), m = metaMin();
   if (fechado()) return { t: "O dia de hoje já foi contado", s: `A paz volta a contar amanhã às ${de}h.` };
   if (n < de * 60) return { t: "Dia novo", s: `A paz de hoje começa a contar às ${de}h.` };
   if (tem >= m) return { t: "Meta do dia alcançada!", s: `Às ${ate}h vocês ganham o dia de paz.` };
@@ -565,7 +568,7 @@ const ADULTO = {
     const es = espera(), pr = premiosLivres(), ped = S.pedidos.filter(x => x.st === "espera");
     const n = agoraMin(), hs = S.brigas.filter(b => b.dia === iso()), e = estadoDia();
     const meia = []; for (let m = Math.floor(n / 30) * 30; m >= S.rot.de * 60; m -= 30) meia.push(m);
-    const st = `<h3>${fechado() ? "O dia de hoje já fechou" : `Hoje: ${hm(pazDe(iso(), n))} de paz`}</h3>${barraDia()}<p>${fechado() ? `A contagem volta amanhã às ${S.rot.de}h.` : `Conta sozinha das ${S.rot.de}h às ${S.rot.ate}h. A meta é ${hm(metaMin())}.`}</p>
+    const st = `<h3>${fechado() ? "O dia de hoje já fechou" : `Hoje: ${hm(pazDe(iso(), n))} de paz`}</h3>${barraDia()}<p>${fechado() ? `A contagem volta amanhã às ${S.rot.de}h.` : `Conta sozinha das ${S.rot.de}h às ${rot().ate}h. A meta é ${hm(metaMin())}.`}</p>
       ${fechado() || n < S.rot.de * 60 ? "" : `<div class="lin">${B("ad:briga", "Teve briga agora", "r p")}${meia.length ? B("ad:cedo", "Foi mais cedo", "b p") : ""}</div>${V.cedo && meia.length ? `<div class="lin"><select id="hb" aria-label="Hora da briga">${meia.map(m => `<option value="${m}">${hr(m)}</option>`).join("")}</select><button class="btn p" style="flex:none;width:auto" data-a="ad:brigah">Registrar</button></div>` : ""}`}
       ${hs.map(b => `<div class="lin" style="border-top:2px solid #e3e9f2;padding-top:10px"><span style="flex:1"><b>Briga às ${hr(b.min)}</b><br>Registrada por ${esc(nomeA(b.a || 0))}<br>${b.dup ? "Parece a mesma que a do outro adulto. Por enquanto, conta uma só." : `Desconta ${hm(tira(b))}`}${b.pazes ? ", com as pazes feitas" : ""}</span>${fechado() ? "" : `<button class="btn b p" style="width:auto;flex:none" data-a="ad:desfaz:${b.id}">Desfazer</button>`}</div>${b.dup && !fechado() ? `<div class="lin">${B("ad:dupm:" + b.id, "É a mesma", "p")}${B("ad:dupd:" + b.id, "Foram duas", "b p")}</div>` : ""}`).join("")}
       ${dorme0() ? B("ad:acorda", "Acordar o dragão agora", "b p") : ""}${B("ad:teste", "Testar o fim do dia", "b p")}`;
@@ -595,9 +598,9 @@ const ADULTO = {
       <div class="cx"><h3>Cartas surpresa</h3><p>Chegam uma vez cada, com um baú de 10 cristais. Deixe em branco a que não quiser. Só valem depois de liberar a abertura.</p>${MARCOS.map(([k, n]) => `<label class="cp" for="pm-${k}">${n}${c.vistos[k] ? " (já chegou)" : ""}<textarea id="pm-${k}" data-c="pm:${k}" rows="3" maxlength="240">${esc(c.marcos[k] || "")}</textarea></label>`).join("")}</div>`;
   },
   ajustes() {
-    const op = (l, v, f) => l.map(n => `<option value="${n}" ${n === v ? "selected" : ""}>${f(n)}</option>`).join(""), r = S.rot, lista = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    const op = (l, v, f) => l.map(n => `<option value="${n}" ${n === v ? "selected" : ""}>${f(n)}</option>`).join(""), r = rot(), lista = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
     const ads = `<div class="cx"><h3>Adultos</h3><p>Cada um entra com o seu PIN. Os dois podem mudar as mesmas coisas, e o jogo anota quem decidiu.</p>${[0, 1].map(a => `<label class="cp" for="nad-${a}">Como aparece<input id="nad-${a}" data-c="nad:${a}" maxlength="12" value="${esc(S.adt[a].n)}"></label>${a === V.ad ? B("novopin:" + a, "Trocar o meu PIN", "b p") : pinDe(a) ? B("novopin:" + a, `${esc(nomeA(a))} esqueceu? Criar outro PIN`, "b p") : B("novopin:" + a, `Criar PIN: ${esc(nomeA(a))}`, "p")}`).join("")}</div>`;
-    return ads + `<div class="cx"><h3>Dia de paz</h3><p>A paz conta sozinha neste horário. No fim, o dragão cresce se o dia bateu a meta.</p><label class="cp" for="rde">Começa às<select id="rde" data-c="rde">${op(lista(5, 12), r.de, n => n + "h")}</select></label><label class="cp" for="rate">Termina às<select id="rate" data-c="rate">${op(lista(17, 23), r.ate, n => n + "h")}</select></label><label class="cp" for="rmeta">Meta de paz no dia<select id="rmeta" data-c="rmeta">${op(lista(1, r.ate - r.de), Math.min(r.meta, r.ate - r.de), n => n + (n > 1 ? " horas" : " hora"))}</select></label><label class="cp" for="rbriga">Cada briga desconta<select id="rbriga" data-c="rbriga">${op([15, 30, 60, 90, 120], r.briga, hm)}</select></label><p class="peq">Se fizerem as pazes, metade desse tempo volta.</p></div>
+    return ads + `<div class="cx"><h3>Dia de paz</h3><p>A paz conta sozinha neste horário. No fim, o dragão cresce se o dia bateu a meta.</p><label class="cp" for="rde">Começa às<select id="rde" data-c="rde">${op(lista(5, 12), r.de, n => n + "h")}</select></label><label class="cp" for="rate">Termina às<select id="rate" data-c="rate">${op(lista(17, 23), r.ate, n => n + "h")}</select></label><label class="cp" for="rmeta">Meta de paz no dia<select id="rmeta" data-c="rmeta">${op(lista(1, r.ate - r.de), metaMin() / 60, n => n + (n > 1 ? " horas" : " hora"))}</select></label><label class="cp" for="rbriga">Cada briga desconta<select id="rbriga" data-c="rbriga">${op([15, 30, 60, 90, 120], r.briga, hm)}</select></label><p class="peq">Se fizerem as pazes, metade desse tempo volta.</p></div>
       <div class="cx"><h3>Mundo novo</h3><p>O dragão leva os dois ao Reino dos Cristais, com construções e criaturas próprias. A ilha continua, e eles vão e voltam.</p><label class="cp" for="abm">Abre quando o dragão for<select id="abm" data-c="abm">${op([2, 3, 4, 5], S.abreMundo, n => `${Arte.FASES[n]} (${FASE[n]} dias de paz)`)}</select></label>${B("previa:", "Ver uma prévia", "b p")}</div>
       <div class="cx"><h3>Batalhas</h3><p>Os dois juntos contra criaturas inventadas, em 1 ou 2 minutos. Perder não tira nada.</p><label class="cp" for="nlut">Batalhas por dia<select id="nlut" data-c="nlut">${op([0, 1, 2, 3, 5], S.lutas, n => n ? String(n) : "Desligadas")}</select></label></div>
       <div class="cx"><h3>Classes</h3><label class="cp" for="ncls">Liberar no nível<select id="ncls" data-c="ncls">${[1, 2, 3, 4, 5, 6, 8].map(n => `<option ${n === S.nivCls ? "selected" : ""}>${n}</option>`).join("")}</select></label><label class="cp" for="dcls">Tempo entre as trocas<select id="dcls" data-c="dcls">${[1, 3, 7, 14, 30].map(n => `<option value="${n}" ${n === S.diasCls ? "selected" : ""}>${n} ${n > 1 ? "dias" : "dia"}</option>`).join("")}</select></label>${B("ad:troca", "Deixar trocar agora", "b p")}</div>
@@ -792,7 +795,7 @@ const decide = (f, i) => { const v = CORE[f]?.(i); if (v === false || !CORE[f]) 
 const doOutroA = h => h && h.a !== C.a;
 const OPS = {
   importa(novo_, fuso, forca) { if (S.pronto && !forca) return false; const p = S.pin, a = S.adt, era = S.pronto; S = norma(novo_); if (era) { S.pin = p; S.adt = a; } S.fuso = fuso || S.fuso; S.props = []; if (!S.baus.length && !S.total) S.baus = [boasVindas()]; },
-  recomeca() { const o = S; S = norma({ pronto: true, fuso: o.fuso, pin: o.pin, adt: o.adt, missoes: o.missoes, premios: o.premios, premioD: o.premioD, reais: o.reais, rot: o.rot, nivCls: o.nivCls, diasCls: o.diasCls, abreMundo: o.abreMundo, lutas: o.lutas, pai: o.pai && { ...o.pai, visto: false, vistoP: [0, 0], vistos: {} }, jog: o.jog.map(j => ({ nome: j.nome, modo: j.modo })), ultDia: soma(iso(), agoraMin() >= o.rot.ate * 60 ? 0 : -1) }); S.baus = [boasVindas()]; },
+  recomeca() { const o = S; S = norma({ pronto: true, fuso: o.fuso, pin: o.pin, adt: o.adt, missoes: o.missoes, premios: o.premios, premioD: o.premioD, reais: o.reais, rot: o.rot, nivCls: o.nivCls, diasCls: o.diasCls, abreMundo: o.abreMundo, lutas: o.lutas, pai: o.pai && { ...o.pai, visto: false, vistoP: [0, 0], vistos: {} }, jog: o.jog.map(j => ({ nome: j.nome, modo: j.modo })), ultDia: soma(iso(), agoraMin() >= rot().ate * 60 ? 0 : -1) }); S.baus = [boasVindas()]; },
   fuso(z) { if (S.fuso === z) return false; S.fuso = z; }, dias() { return fechaDias(); },
   // adultos
   briga(min, sabe) {
@@ -819,9 +822,9 @@ const OPS = {
     if (c === "mt" && m) m.t = v; else if (c === "mc" && m) m.c = +v; else if (c === "pr") S.premios[i] = v; else if (c === "rt" && x) x.t = v; else if (c === "rp" && x) x.p = +v; else if (c === "rq" && x) x.q = v;
     else if (["pde", "pca", "pmu", "pm"].includes(c)) { S.pai ||= paiNovo(); if (c === "pde") S.pai.de = v; else if (c === "pca") S.pai.carta = v; else if (c === "pmu") S.pai.mundo = v; else S.pai.marcos[i] = v; }
     else if (c === "prd") S.premioD[i] = v; else if (c === "abm") S.abreMundo = +v; else if (c === "nlut") S.lutas = +v; else if (c === "ncls") S.nivCls = +v; else if (c === "dcls") S.diasCls = +v;
-    else if (c === "rde") S.rot.de = +v; else if (c === "rate") S.rot.ate = +v; else if (c === "rmeta") S.rot.meta = +v; else if (c === "rbriga") S.rot.briga = +v;
+    else if (c === "rde") S.rot.de = +v; else if (c === "rate") { S.rot.ate = +v; if (iso() >= REGRA.dia) S.rot.escA = 1; } else if (c === "rmeta") { S.rot.meta = +v; if (iso() >= REGRA.dia) S.rot.esc = 1; } else if (c === "rbriga") S.rot.briga = +v;
     else if (c === "nad") S.adt[i].n = v; else if (c === "an") { if (!v.trim()) return false; J_(i).nome = v; } else if (c === "am") J_(i).modo = v; else return false;
-    if (c === "rde" || c === "rate") S.rot.meta = Math.min(S.rot.meta, S.rot.ate - S.rot.de);
+    if (c === "rde" || c === "rate") S.rot.meta = Math.min(S.rot.meta, rot().ate - S.rot.de);
   },
   // cada menino, no celular dele
   viu(p) { S.pai.visto = true; S.pai.vistoP[p] = 1; }, heroi(p, h) { if (J_(1 - p).hero === h) return false; J_(p).hero = h; },
@@ -887,7 +890,7 @@ const A = {
   modo(p, m) { S.jog[p].modo = m; som("toque"); pinta(); },
   passo() {                                               // fim do preparo do adulto: o rascunho vira o primeiro registro da família
     som("moeda"); if (!S.missoes.length) { S.jog.forEach((j, q) => PADRAO[j.modo].forEach(([t, ic, c]) => S.missoes.push({ id: id(), q, t, ic, c }))); PADRAO.duo.forEach(([t, ic, c]) => S.missoes.push({ id: id(), q: "d", t, ic, c })); }
-    S.ultDia = soma(iso(), agoraMin() >= S.rot.ate * 60 ? 0 : -1); S.pronto = true; const x = JSON.parse(JSON.stringify(S)); S = norma({}); if (op("importa", x, meuFuso) === false) { naoDeu(); return; }
+    S.ultDia = soma(iso(), agoraMin() >= rot().ate * 60 ? 0 : -1); S.pronto = true; const x = JSON.parse(JSON.stringify(S)); S = norma({}); if (op("importa", x, meuFuso) === false) { naoDeu(); return; }
     Casa.deQuem(2); V.ad = V.quem = 0; V.aba = "agora"; vai("adulto");
   },
   traz() {                                                // progresso da versão anterior

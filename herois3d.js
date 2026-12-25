@@ -20,13 +20,13 @@ var Herois = (M => {
     iris: { p: "#f0c4a0", p2: "#ff3fa4", r: "#23263d", r2: "#3a3f63", d: "#2ff3ff", pe: "#14162a" }, brasa: { p: "#4a3f58", p2: "#2f2839", r: "#574a68", r2: "#372f45", d: "#ff7a14", pe: "#372f45" },
     ferro: { p: "#d9542b", p2: "#2b3247", r: "#e8622f", r2: "#3c4560", d: "#ffc93a", pe: "#3c4560" }, vulto: { p: "#120d22", p2: "#3b2a7a", r: "#2f2266", r2: "#1c1440", d: "#ff3df0", pe: "#120d22" },
     xen: { p: "#d85be0", p2: "#8f2fb0", r: "#20264f", r2: "#141833", d: "#b6ff3a", pe: "#141833" }, aco: { p: "#3d465e", p2: "#232a3d", r: "#3d465e", r2: "#232a3d", d: "#e2b13c", pe: "#232a3d" },
-    zas: { p: "#e8b48c", p2: "#1d1a24", r: "#2c3a78", r2: "#1b2450", d: "#ff3b4a", pe: "#1b2450" }
+    zas: { p: "#f2c9b0", p2: "#8a45d8", r: "#2e2540", r2: "#1a1426", d: "#d8283f", pe: "#1a1426" }
   });
   // corpo de cada um: g largura, pl pernas, th tronco, cab cabeça, ba braços, km mãos
   const CORPO = {
     faisca: {}, zuca: {}, kapi: {}, luma: {}, rocha: { g: 1.18, km: 1.45 }, orbi: { g: 1.1 },
     nilo: { g: 1.06, pl: 1.12, th: 1.04, cab: .9, km: 1 }, maya: { g: .9, pl: 1.22, th: 1.02, cab: .86, km: .95 }, iris: { g: .88, pl: 1.3, th: 1, cab: .84, km: .95 }, brasa: { g: 1.62, pl: .78, th: 1.3, cab: .66, ba: 1.42, km: 1.55 },
-    ferro: { g: 1.36, pl: .92, th: 1.16, cab: .84, ba: 1.18, km: 1.25 }, vulto: { g: .86, pl: 1.36, th: 1.06, cab: .9, ba: 1.05, km: .95 }, xen: { g: .72, pl: 1.42, th: 1.08, cab: .8, ba: 1.12, km: .85 }, aco: { g: 1.28, pl: 1.12, th: 1.1, cab: .82, ba: 1.1, km: 1.15 }, zas: { g: .92, pl: .84, th: .92, cab: 1.06, ba: .94, km: .95 }
+    ferro: { g: 1.36, pl: .92, th: 1.16, cab: .84, ba: 1.18, km: 1.25 }, vulto: { g: .86, pl: 1.36, th: 1.06, cab: .9, ba: 1.05, km: .95 }, xen: { g: .72, pl: 1.42, th: 1.08, cab: .8, ba: 1.12, km: .85 }, aco: { g: 1.28, pl: 1.12, th: 1.1, cab: .82, ba: 1.1, km: 1.15 }, zas: { g: .92, pl: .98, th: 1, cab: .88, ba: 1.08, km: .95 }
   };
   const HUMANO = { nilo: "black", maya: "tranca", iris: "moicano", luma: "maria" };
   const RAR = ["#9fb0c8", "#2f9bff", "#b548f2", "#ffb81c"], RAR2 = ["#6d7f99", "#1560c4", "#7420b0", "#e07d00"];
@@ -52,6 +52,14 @@ var Herois = (M => {
   }
   // luva com dedos: a mão fechada segura coisas
   function mao(J, c, k = 1) { J.add(bola(.185 * k, .17 * k, .18 * k, 2.6), c, { p: [0, -.03, 0] }); for (let i = 0; i < 3; i++) J.add(bola(.068 * k, .1 * k, .075 * k, 2, .5), c, { p: [(i - 1) * .108 * k, -.09 * k, .13 * k] }); J.add(bola(.065 * k, .1 * k, .065 * k, 2, .5), c, { p: [.0, .04 * k, .185 * k], r: [0, 0, 1.2] }); }
+
+  // mão espalmada para a frente, e a espada longa do Zás: lâmina curva de luz roxa e guarda em estrela
+  function maoAberta(J, c) { J.add(bola(.17, .17, .085, 2.5), c, { p: [0, -.06, 0] }).add(bola(.1, .09, .03), "#c79be0", { p: [0, -.07, -.075], x: 1 }); [[-.125, -.2, .2], [-.045, -.25, .06], [.045, -.25, -.06], [.125, -.2, -.2]].forEach(([x, y, a]) => J.add(bola(.045, .12, .048, 2, .5), c, { p: [x, y, 0], r: [0, 0, -a] })); J.add(bola(.045, .1, .048, 2, .5), c, { p: [-.19, -.04, -.02], r: [0, 0, -1] }); }
+  function espadaZ(J, c) {
+    const n = 12, f = [], g = [], q = y => .15 * y * y; for (let i = 0; i <= n; i++) { const y = i / n * 1.5; f.push([q(y) - .075, y]); } f.push([q(1.68) + .0, 1.68]); for (let i = n; i >= 0; i--) { const y = i / n * 1.5; f.push([q(y) + .06, y]); }
+    for (let i = 0; i <= n; i++) { const y = .04 + i / n * 1.4; g.push([q(y) + .018, y]); } for (let i = n; i >= 0; i--) { const y = .04 + i / n * 1.4; g.push([q(y) + .046, y]); }
+    J.add(placa(f, .05, .018), "#cf4df2", { p: [0, .17, 0], l: .75, b: 1 }).add(placa(g, .075, .008), "#ffd9ff", { p: [0, .17, 0], l: 1, x: 1 }).add(placa(estrela(.17, .1, 6), .06, .02), "#ffc83a", { p: [0, .14, 0], r: [PI / 2, 0, 0], b: 1 }).add(tubo([[0, -.36, 0], [0, .13, 0]], [.05, .055]), c.r2); for (const y of [-.28, -.18, .06]) J.add(torno([[.045, -.03], [.07, 0], [.045, .03]], 12), c.p2, { p: [0, y, 0] }); J.add(bola(.07, .06, .07), "#ffc83a", { p: [0, -.38, 0], b: 1 });
+  }
 
   // ---------- cabeças ----------
   const CAB = {
@@ -141,13 +149,12 @@ var Herois = (M => {
       boca(H, .24, .47, .12, "lado"); H.par(l => tubo([[0, 0, 0], [.2 * l, -.1, -.06], [.26 * l, -.42, .02], [.16 * l, -.72, .1]], [.15, .15, .11, .04], 12, 10), c.p2, { p: [.54, .62, -.1], b: 1 }).par(l => tubo([[0, 0, 0], [.1 * l, -.2, -.1], [.12 * l, -.56, -.12]], [.13, .12, .04], 10, 9), c.p2, { p: [.44, .42, -.36], b: 1 });
       if (!t) H.par(l => tubo([[0, 0, 0], [.12 * l, .34, .02], [.36 * l, .5, .14]], [.07, .05, .045]), c.p, { p: [.3, 1.24, -.14] }).par(bola(.11), c.d, { p: [.68, 1.76, .01], l: 1 });
     },
-    zas(H, c, t) {                               // capuz fechado, só os olhos de fora, e a faixa de pontas soltas
-      H.add(entorta(bola(.7, .66, .62, 2.3), (x, y, z) => [x * (1 - .08 * max(0, y)), y, z]), c.r, { p: [0, .6, -.02], b: .25 }).add(bola(.53, .2, .2, 2.5), c.p, { p: [0, .62, .45], b: .1 }).add(M.malha(40, 8, (u, v) => { const a = u * PI * 2, b = v * PI * 2, k = cos(a), q = sin(a); return [k * (.54 + cos(b) * .06), q * (.215 + cos(b) * .05), sin(b) * .07 - k * k * .16]; }), c.r2, { p: [0, .62, .58], b: .3 });
-      H.add(entorta(bola(.5, .27, .24, 2.4), (x, y, z) => [x, y, z + (y > 0 ? y * .1 : 0)]), c.r2, { p: [0, .29, .4], b: .25 }).add(tubo([[-.3, 0, 0], [0, -.03, .07], [.3, 0, 0]], [.012, .016, .012], 8, 5), esc(c.r2, .6), { p: [0, .29, .63], x: 1 });
-      olhos(H, { y: .61, x: .23, z: .57, w: .15, h: .165, i: "#17a86b", bravo: .22, sob: "#1d1a24" });
+    zas(H, c, t) {                               // capuz preto com aba, só a faixa dos olhos de fora, e a testeira de pontas soltas
+      H.add(entorta(bola(.71, .7, .66, 2.25), (x, y, z) => { const k = max(0, y); return [x * (1 - k * .2), y + k * k * .16, z - k * .16]; }), c.r, { p: [0, .6, -.04], b: .3 }).add(bola(.54, .2, .2, 2.6), c.p, { p: [0, .6, .45], b: .1 });
+      H.add(M.malha(44, 8, (u, v) => { const a = u * PI * 2, b = v * PI * 2, k = cos(a), q = sin(a); return [k * (.57 + cos(b) * .07), q * (.23 + cos(b) * .06) + max(0, q) * .05, sin(b) * .09 - k * k * .17 + max(0, q) * .09]; }), c.r2, { p: [0, .6, .58], b: .4 }).add(entorta(bola(.5, .27, .24, 2.4), (x, y, z) => [x, y, z + (y > 0 ? y * .1 : 0)]), c.r2, { p: [0, .27, .4], b: .25 }).add(tubo([[-.3, 0, 0], [0, -.03, .07], [.3, 0, 0]], [.012, .016, .012], 8, 5), esc(c.r, 1.5), { p: [0, .27, .63], x: 1 });
+      olhos(H, { y: .59, x: .22, z: .57, w: .135, h: .145, i: "#17a86b", bravo: .3, sob: "#1d1a24" });
       if (t) return;
-      H.add(torno([[.69, -.1], [.745, 0], [.68, .1]], 30), c.d, { p: [0, .97, -.02], s: [1, 1, .9], r: [-.12, 0, 0], b: .4 }).add(bola(.12, .11, .1), esc(c.d, .8), { p: [.5, .93, -.46] }).add(tubo([[0, 0, 0], [.3, .14, -.12], [.62, .04, -.08], [.95, .2, -.02]], [.08, .14, .13, .02], 14, 10, .35), c.d, { p: [.5, .95, -.48], b: .3 }).add(tubo([[0, 0, 0], [.26, -.1, -.1], [.52, -.3, -.06], [.8, -.28, 0]], [.07, .12, .11, .02], 14, 10, .35), esc(c.d, .8), { p: [.5, .92, -.5], b: .3 });
-      H.add(mecha([0, 1.18, -.1], [.03, 1.46, -.14], [.2, 1.66, -.3], .13), c.p2, { b: .6 }).add(mecha([-.06, 1.18, -.12], [-.12, 1.4, -.2], [-.08, 1.58, -.42], .11), c.p2, { b: .6 }).add(torno([[.09, -.05], [.135, 0], [.09, .05]], 14), c.d, { p: [0, 1.25, -.11], r: [-.1, 0, 0] });
+      H.add(torno([[.685, -.085], [.735, 0], [.665, .085]], 30), c.d, { p: [0, .98, -.05], s: [1, 1, .93], r: [-.14, 0, 0], b: .4 }).add(bola(.12, .11, .1), esc(c.d, .8), { p: [.5, .92, -.5] }).add(tubo([[0, 0, 0], [.3, .1, -.12], [.62, -.02, -.08], [.98, .1, -.02]], [.08, .14, .13, .02], 14, 10, .35), c.d, { p: [.5, .92, -.52], b: .3 }).add(tubo([[0, 0, 0], [.26, -.14, -.1], [.52, -.36, -.06], [.82, -.36, 0]], [.07, .12, .11, .02], 14, 10, .35), esc(c.d, .8), { p: [.5, .9, -.54], b: .3 });
     },
     aco(H, c, t) {
       H.add(entorta(bola(.68, .68, .64, 2.9), (x, y, z) => [x * (1 - max(0, y) * .12), y, z]), c.p, { p: [0, .58, 0], b: 1 }).add(caixa(1.02, .17, .12, .05), "#05070f", { p: [0, .64, .6], b: 0 }).add(caixa(.15, .5, .12, .05), "#05070f", { p: [0, .4, .6], b: 0 }).add(entorta(caixa(.13, .8, .12, .05), (x, y, z) => [x, y, z - y * y * .32]), c.d, { p: [0, 1.04, .53], r: [-.52, 0, 0], b: 1 }).add(torno([[.6, -.06], [.7, 0], [.62, .08]], 24), c.d, { p: [0, .06, 0], s: [1, 1, .92], b: 1 });
@@ -168,9 +175,9 @@ var Herois = (M => {
     vulto(T, c, g) { T.add(M.malha(48, 14, (u, v) => { const a = u * PI * 2, y = .66 - v * 1.42, r = .3 + pow15(v) * .42 + (v > .85 ? 0 : 0), w = 1 + .06 * v * cos(a * 7), f = v > .92 ? (Math.round(u * 24) % 2 ? .16 : -.05) : 0; return [-cos(a) * r * w, y + f, sin(a) * r * w * .9]; }), (x, y, z) => y < -.5 ? c.bar || "#5b2fd0" : c.r, { b: .2 }).add(torno([[.3, -.14], [.54, -.04], [.44, .14], [.3, .18]], 26), c.p2, { p: [0, .56, 0], b: .3 }).add(bola(.1, .13, .06), c.d, { p: [0, .4, .4], l: 1 }).add(caixa(.09, .8, .03, .02), "#0c0818", { p: [0, -.12, .5], r: [-.24, 0, 0], x: 1 }).par(l => tubo([[.12 * l, .56, -.3], [.34 * l, .5, -.6], [.5 * l, .24, -.72], [.72 * l, .3, -.82]], [.05, .12, .11, .02], 14, 9, .3), c.d, { l: .35 }); },
     xen(T, c, g, k) { T.add(torno([[.22, -.05], [.3, 0], [.24, .07]], 20), c.d, { p: [0, .58, 0], l: .6 }); if (!k) T.par(l => tubo([[.06 * l, .56, .24], [.2 * l, .34, .24], [.08 * l, .06, .24]], [.02, .025, .02], 10, 6), c.d, { l: 1, x: 1 }).add(bola(.08, .1, .05), c.d, { p: [0, .34, .26], l: 1 }); for (const l of [-1, 1]) { const A = T.filho("extra" + l, [.26 * l, .2, .04]); A.add(tubo([[0, 0, 0], [.22 * l, -.06, .05], [.26 * l, .06, .26]], [.075, .07, .06], 10, 8), c.r).add(bola(.1, .09, .1), c.p, { p: [.26 * l, .08, .31] }); for (let i = -1; i < 2; i++) A.add(bola(.035, .035, .06, 2, .5), c.p, { p: [(.26 + i * .06) * l, .12, .4] }); } },
     zas(T, c, g, k) {
-      T.add(torno([[.28, -.1], [.46, -.01], [.4, .12], [.28, .14]], 26), c.d, { p: [0, .54, -.01], b: .3 }).add(tubo([[0, 0, 0], [.16, -.04, -.22], [.42, -.16, -.34], [.7, -.08, -.36]], [.1, .16, .15, .02], 14, 10, .35), c.d, { p: [-.16, .56, -.26], r: [0, .5, 0], b: .3 }); if (k) return;
-      T.add(tubo([[-.27, .52, .2], [-.04, .3, .35], [.14, .06, .33]], [.04, .045, .035], 12, 8, .5), c.r2).add(tubo([[.27, .52, .2], [.1, .36, .325]], [.04, .04], 8, 8, .5), c.r2).add(torno([[.35, -.075], [.4, 0], [.36, .075]], 24), c.d, { p: [0, .05, 0], s: [1, 1, .88] }).add(bola(.075, .07, .06), esc(c.d, .8), { p: [.1, .05, .36] }).par(l => tubo([[0, 0, 0], [.04 * l, -.14, .04], [.1 * l, -.28, .03]], [.03, .06, .02], 8, 8, .4), c.d, { p: [.1, .03, .37] });
-      T.add(tubo([[-.5, .0, -.37], [.5, .5, -.37]], [.06, .06], 6, 10), "#241f30", { b: .5 }).add(tubo([[.54, .52, -.37], [.84, .67, -.37]], [.055, .06], 4, 8), "#fff0d8").add(torno([[.04, -.025], [.13, 0], [.04, .025]], 16), "#ffc83a", { p: [.54, .52, -.37], r: [0, 0, -1.11], b: 1 });
+      T.add(torno([[.28, -.1], [.47, -.01], [.41, .13], [.28, .15]], 26), c.r2, { p: [0, .55, -.01], b: .3 }); if (k) return;
+      T.add(tubo([[-.29, .56, .2], [-.05, .32, .36], [.16, .08, .33]], [.035, .04, .03], 12, 8, .5), c.p2).add(tubo([[.29, .56, .2], [.09, .4, .335]], [.035, .035], 8, 8, .5), c.p2).add(torno([[.35, -.075], [.4, 0], [.36, .075]], 24), c.d, { p: [0, .05, 0], s: [1, 1, .88] }).add(bola(.075, .07, .06), esc(c.d, .8), { p: [.1, .05, .36] }).par(l => tubo([[0, 0, 0], [.04 * l, -.16, .04], [.1 * l, -.34, .03]], [.03, .06, .02], 8, 8, .4), c.d, { p: [.1, .03, .37] });
+      T.add(tubo([[-.5, .0, -.37], [.56, .56, -.37]], [.055, .06], 6, 10), c.r2, { b: .5 }).add(torno([[.05, -.04], [.085, 0], [.05, .04]], 14), c.p2, { p: [.52, .54, -.37], r: [0, 0, -1.09], b: 1 });
     },
     aco(T, c, g, k) { T.add(bola(.5, .32, .42, 2.8), c.r, { p: [0, .42, .02], b: 1 }).add(torno([[.4, -.05], [.52, 0], [.42, .06]], 24), c.d, { p: [0, .1, 0], s: [1, 1, .88], b: 1 }).par(l => entorta(bola(.33, .27, .35, 2.4), (x, y, z) => [x, max(y, -.08), z]), c.r, { p: [.64, .54, 0], r: [0, 0, -.25], b: 1 }).par(torno([[.31, -.05], [.38, 0], [.32, .05]], 22), c.d, { p: [.62, .48, 0], r: [0, 0, -.25], b: 1 }).par(l => tubo([[0, 0, 0], [.16 * l, .1, 0], [.26 * l, .32, 0]], [.1, .09, .01]), "#e9e2cf", { p: [.82, .7, 0], b: 1 }); if (!k) T.add(placa([[-.12, .2], [0, .28], [.12, .2], [.1, -.05], [0, -.18], [-.1, -.05]], .06, .02), c.d, { p: [0, .42, .43], b: 1 }).add(entorta(caixa(.38, .56, .05, .02), (x, y, z) => [x * (1 - y * .3), y, z]), "#b01c34", { p: [0, -.22, .36], r: [-.1, 0, 0] }); }
   };
@@ -301,7 +308,7 @@ var Herois = (M => {
       if (rar >= 2) P.add(torno([[.15, -.1], [.215, -.04], [.215, .06], [.15, .1]], 18), RAR[rar], { p: [0, y + .14, 0], s: g, b: 1 }).add(bola(.07, .09, .05), RAR2[rar], { p: [0, y + .15, .2 * g], b: 1 });
     }
     // braços: E segura a arma, D fica na cintura
-    const arma = on.mao || cls, luva = hero === "faisca" ? c.d : hero === "rocha" ? c.p : hero === "zuca" ? c.p : hero === "kapi" ? c.r2 : hero === "luma" ? c.p : novo ? { nilo: c.p, maya: "#7a4a28", iris: c.d, brasa: c.p2, ferro: c.r2, vulto: c.p2, xen: c.p, aco: c.r2, zas: c.r2 }[hero] : c.d, km = B.km;
+    const lamina = hero === "zas" && !on.mao, arma = on.mao || (lamina ? "" : cls), luva = hero === "faisca" ? c.d : hero === "rocha" ? c.p : hero === "zuca" ? c.p : hero === "kapi" ? c.r2 : hero === "luma" ? c.p : novo ? { nilo: c.p, maya: "#7a4a28", iris: c.d, brasa: c.p2, ferro: c.r2, vulto: c.p2, xen: c.p, aco: c.r2, zas: c.r2 }[hero] : c.d, km = B.km;
     for (const l of [-1, 1]) {
       const A = Tt.filho(l < 0 ? "bracoE" : "bracoD", [.41 * l * g, .47 * B.th, 0]), F = A.filho("ante", [0, -.27, 0]), mg = hero === "brasa" || hero === "ferro" ? c.r2 : hero === "luma" || hero === "orbi" || hero === "zuca" ? c.r : hero === "faisca" ? c.p : hero === "rocha" ? c.p : novo ? c.r : c.r2, bio = hero === "maya" && l < 0; A.g.scale.setScalar(B.ba);
       if (hero === "brasa") F.add(pedra(.23, .25, .23, 3 + l, .1), c.p, { p: [0, -.12, 0], b: .1 }).add(tubo([[-.1, .1, .16], [.02, 0, .2], [-.05, -.14, .19]], [.015, .03, .012], 8, 6), c.d, { p: [0, -.08, .03], l: 1, x: 1 });
@@ -312,7 +319,7 @@ var Herois = (M => {
       if (hero === "iris") F.add(torno([[.125, -.03], [.15, 0], [.125, .03]], 14), c.d, { p: [0, -.1, 0], l: .8 });
       if (bio) { A.add(bola(.17, .17, .17), "#c3d0e4", { b: 1 }).add(tubo([[0, -.05, 0], [0, -.25, 0]], [.1, .09]), "#5a6684", { b: 1 }); F.add(torno([[.09, -.22], [.19, -.14], [.17, .04], [.09, .08]], 18), "#c3d0e4", { b: 1 }).add(bola(.055, .055, .03), c.d, { p: [0, -.06, .17], l: 1 }); }
       else A.add(tubo([[0, .02, 0], [0, -.25, 0]], [.15 * g, .125 * g]), mg); F.add(tubo([[0, 0, 0], [0, -.17, 0]], [.125 * g, .12 * g]), hero === "luma" ? c.r : hero === "nilo" || hero === "maya" ? c.r : mg);
-      const S = F.filho("mao", [0, -.3, 0]); mao(S, bio ? "#8b97b5" : luva, km);
+      const S = F.filho("mao", [0, -.3, 0]); if (lamina && l > 0) maoAberta(S, "#ecdcf2"); else mao(S, bio ? "#8b97b5" : luva, km);
       if (rar >= 1) {                           // ombreiras: crescem com a raridade
         const x = (.47 + rar * .02) * l * g * (novo ? 1.04 : 1), y = .49 * B.th + (hero === "brasa" || hero === "ferro" || hero === "aco" ? .16 : 0), m = (.23 + rar * .02) * (g > 1.3 ? 1.35 : g > 1.2 ? 1.25 : g < .85 ? .82 : 1);
         Tt.add(entorta(bola(m, m * .95, m * 1.05, 2.3), (a, b, c) => [a, max(b, -.05), c]), RAR[rar], { p: [x, y, 0], r: [0, 0, -.38 * l], b: 1 }).add(torno([[m * .96, -.045], [m * 1.1, 0], [m * .98, .045]], 20), RAR2[rar], { p: [x - .02 * l, y - .045, 0], r: [0, 0, -.38 * l], b: .6 });
@@ -320,6 +327,7 @@ var Herois = (M => {
         if (rar === 3) Tt.add(tubo([[0, 0, 0], [.16 * l, .14, 0], [.2 * l, .4, -.02]], [.1, .085, .01]), "#fff3c4", { p: [x + .1 * l, y + .08, 0], b: 1 }).add(bola(.085, .085, .06), "#ff3d5e", { p: [x + .03 * l, y + .1, m * .92], b: 2, l: .4 });
       }
       if (rar >= 2) F.add(torno([[.12, -.09], [.19, -.05], [.18, .07], [.12, .09]], 16), RAR[rar], { p: [0, -.13, 0], b: 1 });
+      if (l < 0 && lamina) espadaZ(S.filho("arma", [0, -.03, .02]), c);
       if (l < 0 && arma) { S.add(bola(.01), luva); const G = S.filho("arma", [0, -.03, .08]); G.g.rotation.x = 0; (on.mao ? MAO[on.mao] : ARMA[cls])(G, kc); }
     }
     if (((rar === 3 && !cls) || hero === "aco") && !on.costas && cls !== "espadachim") { const q = Tt.filho("capa", [0, .62 * (B.th - 1), 0]); q.g.scale.set(g > 1.2 ? g * .92 : 1, B.pl > 1 ? 1.15 : 1, g > 1.2 ? g * .95 : 1); COSTAS.capa(q); }
@@ -332,11 +340,13 @@ var Herois = (M => {
     if (cls) { const q = Tt.filho("classe", [0, 0, 0]); q.g.scale.set(g * (g > 1.3 ? cls === "vampiro" ? .84 : 1.02 : 1.04), B.th, g * 1.06); ROUPA[cls](q, kc, g); }
     if (on.costas) { const q = Tt.filho("costas", [0, .3 * (B.th - 1), -.3 * (g - 1)]); q.g.scale.setScalar(max(1, g * .85)); COSTAS[on.costas](q); }
     if (on.rosto) { const [y, z] = ALT[hero], q = H.filho("rosto", [0, y, 0]); ROSTO[on.rosto](q, z); }
-    pronta(R); R.arma = !!arma; R.tipo = hero; R.arma2 = on.mao || cls; pose(R, 0); return R;
+    pronta(R); R.arma = !!arma; R.tipo = hero; R.arma2 = arma; R.lamina = lamina; pose(R, 0); return R;
   }
 
   // ---------- poses e movimentos ----------
   const PO = { nilo: [.12, .2], maya: [-.06, .1], iris: [.14, .14], brasa: [0, .16], ferro: [0, .1], vulto: [.05, 0], xen: [-.08, .06], aco: [.03, .16], zas: [-.1, .2], faisca: [.1, .12], rocha: [0, .2], zuca: [-.08, .1], kapi: [.05, .15], luma: [.12, .1], orbi: [-.1, .13] };
+  const QA = new M.T.Quaternion(), QB = new M.T.Euler();        // põe a mão num ângulo do corpo, seja qual for o do braço
+  function vira(m, a, b, x, y, z) { m.g.quaternion.setFromEuler(QB.set(x, y, z)).premultiply(QA.copy(a.g.quaternion).multiply(b.g.quaternion).invert()); }
   function pose(R, t, modo = "parado", k = 1) {
     const T = R.filhos.tronco, H = T.filhos.cabeca, E = T.filhos.bracoE, D = T.filhos.bracoD, e = E.filhos.ante, d = D.filhos.ante, pe = R.filhos.pernaE.g, pd = R.filhos.pernaD.g, [inc, ab] = PO[R.tipo], b = sin(t * 2.4), g = R.g, B = R.b, tb = .02 + .58 * B.pl;
     g.position.y = 0; g.rotation.set(0, 0, 0); g.scale.set(1, 1, 1);
@@ -355,14 +365,18 @@ var Herois = (M => {
     else if (R.tipo === "rocha") { E.g.rotation.set(-.15, 0, -1.25 - b * .03); e.g.rotation.set(-.3, 0, -1.7); e.filhos.mao.g.rotation.set(0, 0, 0); }
     else { E.g.rotation.set(-.2, 0, -.42 - b * .03); e.g.rotation.set(-1.0 + b * .06, 0, .5); e.filhos.mao.g.rotation.set(0, 0, 0); }
     if (R.tipo === "rocha" && !R.arma) { D.g.rotation.set(-.15, 0, 1.25 + b * .03); d.g.rotation.set(-.3, 0, 1.7); } else if (R.tipo === "brasa" || R.tipo === "ferro" || (R.tipo === "aco" && !R.arma)) { D.g.rotation.set(-.05, 0, .46 + b * .03); d.g.rotation.set(-.5, 0, -.25); } else if (R.tipo === "vulto") { D.g.rotation.set(-.4, 0, .62 - b * .08); d.g.rotation.set(-.7, 0, -.1); } else if (R.tipo === "nilo") { D.g.rotation.set(.1, 0, .42); d.g.rotation.set(-.3, 0, -.62); } else { D.g.rotation.set(.12, 0, .72 + b * .03); d.g.rotation.set(-.35, 0, -1.55); } d.filhos.mao.g.rotation.set(0, 0, 0);
+    if (R.lamina) {                              // guarda alta: a espada passa por cima da cabeça e a outra mão vem à frente
+      E.g.scale.set(B.ba, B.ba * 1.62, B.ba); E.g.position.y = .47 * B.th + .14; E.g.rotation.set(-.12, 0, -2.6 + b * .03); e.g.rotation.set(-.12, 0, -.1); D.g.rotation.set(-1.05 + b * .03, 0, .25); d.g.rotation.set(-.75, 0, -.42);
+      vira(e.filhos.mao, E, e, 0, .05, -.86 + b * .03); vira(d.filhos.mao, D, d, PI - .1, 0, .12);
+    }
     if (R.filhos.rabo) R.filhos.rabo.g.rotation.set(0, sin(t * 2) * .12, sin(t * 2.6) * .14);
     const o = H.filhos.olhos, pi = (t * .31 + R.tipo.length * .17) % 1; o.g.scale.y = pi > .965 ? .12 : 1;
     if (modo !== "parado") {
       const sobe = abs(sin(t * 4.2)), am = min(1, k);
-      if (modo === "pulo" || modo === "giro" || modo === "mortal") { g.position.y = sobe * .42 * am; const a = 1 - sobe; T.g.scale.set(1 + a * .05, 1 - a * .07, 1 + a * .05); E.g.rotation.set(-.2, 0, -2.5 + sin(t * 8) * .15); D.g.rotation.set(-.2, 0, 2.5 - sin(t * 8) * .15); e.g.rotation.set(-.3, 0, 0); d.g.rotation.set(-.3, 0, 0); if (R.arma) e.filhos.mao.g.rotation.set(-2.6, 0, .2); pe.rotation.x = -sobe * .7; pd.rotation.x = sobe * .5; H.g.rotation.x = -.18; }
+      if (modo === "pulo" || modo === "giro" || modo === "mortal") { g.position.y = sobe * .42 * am; const a = 1 - sobe; T.g.scale.set(1 + a * .05, 1 - a * .07, 1 + a * .05); E.g.rotation.set(-.2, 0, -2.5 + sin(t * 8) * .15); D.g.rotation.set(-.2, 0, 2.5 - sin(t * 8) * .15); e.g.rotation.set(-.3, 0, 0); d.g.rotation.set(-.3, 0, 0); if (R.arma) e.filhos.mao.g.rotation.set(-2.6, 0, .2); if (R.lamina) { E.g.scale.setScalar(B.ba); vira(e.filhos.mao, E, e, 0, 0, -.75); }; pe.rotation.x = -sobe * .7; pd.rotation.x = sobe * .5; H.g.rotation.x = -.18; }
       if (modo === "giro") g.rotation.y = t * 4.2;
       if (modo === "mortal") { const q = (t * 4.2 / PI) % 2; if (q < 1) { const a = -q * PI * 2; g.rotation.x = a; g.position.y = sobe * 1.0 + (1 - cos(a)) * 1.1; g.position.z = -sin(a) * 1.1; } }
-      if (modo === "danca") { const s = sin(t * 5), q = sin(t * 2.5); g.position.x = 0; T.g.rotation.set(0, s * .35, s * .16); H.g.rotation.z = -s * .22; g.position.y = abs(s) * .1; E.g.rotation.set(-.3, 0, q > 0 ? -2.6 : -.9); D.g.rotation.set(-.3, 0, q > 0 ? .9 : 2.6); e.g.rotation.set(-.9, 0, 0); d.g.rotation.set(-.9, 0, 0); pe.rotation.x = s * .5; pd.rotation.x = -s * .5; if (R.arma) e.filhos.mao.g.rotation.set(1.4, 0, 0); }
+      if (modo === "danca") { const s = sin(t * 5), q = sin(t * 2.5); g.position.x = 0; T.g.rotation.set(0, s * .35, s * .16); H.g.rotation.z = -s * .22; g.position.y = abs(s) * .1; E.g.rotation.set(-.3, 0, q > 0 ? -2.6 : -.9); D.g.rotation.set(-.3, 0, q > 0 ? .9 : 2.6); e.g.rotation.set(-.9, 0, 0); d.g.rotation.set(-.9, 0, 0); pe.rotation.x = s * .5; pd.rotation.x = -s * .5; if (R.arma) e.filhos.mao.g.rotation.set(1.4, 0, 0); if (R.lamina) { E.g.scale.setScalar(B.ba); vira(e.filhos.mao, E, e, 0, 0, -.35 + s * .2); }; }
     }
   }
   return { monta, pose, HUMANO, CORPO, CLASSES, PELES, PAL, RAR };

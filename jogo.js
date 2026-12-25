@@ -146,8 +146,8 @@ function xp(p, n) {
 }
 // ---------- a paz do dia: conta sozinha, pelas horas guardadas, com o jogo aberto ou não ----------
 // uma briga desconta um tempo a partir da hora dela; com as pazes feitas, metade volta; brigas juntas não descontam duas vezes
-// deste dia em diante a contagem vai até as 23h e a meta é de 11 horas; os dias de antes ficam como eram, e o que o adulto escolher depois em Ajustes manda
-const REGRA = { dia: "2026-12-25", ate: 23, meta: 11 };
+// deste dia em diante a contagem vai até as 23h e a meta é de 12 horas (até 3 brigas de 1 hora); os dias de antes ficam como eram, e o que o adulto escolher depois em Ajustes manda
+const REGRA = { dia: "2026-12-25", ate: 23, meta: 12 };
 const rot = (d = iso()) => { const r = S.rot; return d < REGRA.dia ? r : { ...r, ate: r.escA ? r.ate : Math.max(r.ate, REGRA.ate), meta: r.esc ? r.meta : Math.max(r.meta, REGRA.meta) }; };
 const tira = b => S.rot.briga * (b.esc ? .5 : 1) * (b.pazes ? .5 : 1);
 function trechos(dia) {

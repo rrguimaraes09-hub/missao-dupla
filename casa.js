@@ -4,7 +4,7 @@ var Casa = (() => {
   const CH = "missao-casa", clona = x => JSON.parse(JSON.stringify(x));
   const novoId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join("");
   // cod: código da família; dono: 0 e 1 meninos, 2 e 3 adultos; n: último registro recebido; base: o jogo até ele; pend: o que falta subir
-  const VER = 5;                                           // muda quando entra um registro novo ou muda uma conta do jogo
+  const VER = 6;                                           // muda quando entra um registro novo ou muda uma conta do jogo
   let E = { cod: "", dono: null, n: 0, base: null, pend: [], foto: 0 }, L = null;
   try { E = { ...E, ...JSON.parse(localStorage.getItem(CH) || "{}") }; if (E.cod && E.base && E.ver !== VER) E.refaz = 1; } catch { }
   E.ver = VER; delete E.velho; let velha = null;             // depois de atualizar, refaz o jogo desde o primeiro registro, para os quatro celulares ficarem iguais; até conseguir, mostra o que tinha
